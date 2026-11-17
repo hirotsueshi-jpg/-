@@ -111,15 +111,81 @@ for (kind, d, vx, dur), st in zip(scenes, starts):
     boom = np.sin(2 * np.pi * (40 + 60 * np.exp(-tt * 6)) * tt) * np.exp(-tt * 1.6)
     hiss = lp(rng.standard_normal(L).astype(np.float32), 0.3) * np.exp(-tt * 4) * 0.4
     hits[i:i + L] += (boom * 0.9 + hiss) * (1.3 if (kind == "rank" and d["rank"] == 1) else 0.8)
-music = drone * 0.5 + pad + heart * 0.55 + hits * 0.6
+# ---- 暗い曲 (ニ短調 66BPM: Dm - B♭ - Gm - A) ----
+from scipy.signal import fftconvolve
+def midi(n): return 440.0 * 2 ** ((n - 69) / 12)
+BPM = 66; beat = 60 / BPM; bar = beat * 4
+prog = [[50, 53, 57], [46, 50, 53], [43, 46, 50], [45, 49, 52]]  # Dm, B♭, Gm, A
+score = np.zeros(N, np.float32)
+def add(buf, at, sig, amp):
+    i = int(at * SR)
+    if i >= N: return
+    L = min(len(sig), N - i); buf[i:i + L] += amp * sig[:L]
+def piano(f, d=2.2):
+    tt = np.arange(int(d * SR)) / SR
+    s = sum(a * np.sin(2 * np.pi * f * k * tt) for k, a in [(1, 1), (2, .45), (3, .2), (4, .1)])
+    return (s * np.exp(-tt * 2.6) * np.minimum(1, tt / 0.004)).astype(np.float32)
+def strings(fs, d):
+    tt = np.arange(int(d * SR)) / SR
+    s = np.zeros_like(tt)
+    for f in fs:
+        for det in (-0.12, 0, 0.12):
+            ph = (f * (1 + det / 100 * 8)) * tt
+            s += 2 * (ph - np.floor(ph + 0.5))  # saw
+    s = lp(s.astype(np.float32), 0.06)
+    env = np.minimum(1, tt / 1.2) * np.minimum(1, (d - tt) / 0.8)
+    return (s * env / len(fs)).astype(np.float32)
+def bass(f, d):
+    tt = np.arange(int(d * SR)) / SR
+    s = np.sin(2 * np.pi * f * tt) + 0.3 * np.sin(2 * np.pi * 2 * f * tt)
+    return (s * np.exp(-tt * 0.5) * np.minimum(1, tt / 0.02) * np.minimum(1, (d - tt) / 0.2)).astype(np.float32)
+def bell(f, d=4.0):
+    tt = np.arange(int(d * SR)) / SR
+    s = np.sin(2 * np.pi * f * tt) + 0.5 * np.sin(2 * np.pi * f * 2.76 * tt) * np.exp(-tt * 3) + 0.25 * np.sin(2 * np.pi * f * 5.4 * tt) * np.exp(-tt * 6)
+    return (s * np.exp(-tt * 1.1)).astype(np.float32)
+melody = [69, 65, 64, 62, None, 70, 69, 67, None, 65, 64, 61]  # 2小節に1フレーズ
+nbars = int(total / bar) + 1
+pianob = np.zeros(N, np.float32); strb = np.zeros(N, np.float32); bassb = np.zeros(N, np.float32); bellb = np.zeros(N, np.float32)
+arp = [0, 1, 2, 1, 0 + 12, 2, 1, 2]
+for b in range(nbars):
+    ch = prog[b % 4]; t0 = b * bar
+    add(strb, t0, strings([midi(n) for n in ch] + [midi(ch[0] + 12)], bar + 0.6), 0.5)
+    add(bassb, t0, bass(midi(ch[0] - 12), bar), 0.9)
+    tones = [ch[0] + 12, ch[1] + 12, ch[2] + 12]
+    for k, a in enumerate(arp):
+        n = (tones[0] + 12) if a == 12 else tones[a]
+        add(pianob, t0 + k * beat / 2, piano(midi(n)), 0.22 if k % 4 == 0 else 0.15)
+    if b >= 2:
+        m = melody[(b % 4) * 3:(b % 4) * 3 + 3]
+        for k, n in enumerate(m):
+            if n: add(bellb, t0 + k * beat * 1.33, bell(midi(n + 12)), 0.12)
+score = pianob * 0.9 + strb * 0.55 + bassb * 0.6 + bellb
+ir_t = np.arange(int(2.2 * SR)) / SR
+ir = (rng.standard_normal(len(ir_t)) * np.exp(-ir_t * 3.2)).astype(np.float32); ir[0] = 6
+score = fftconvolve(score, ir, mode="full")[:N].astype(np.float32)
+score /= max(1e-6, np.abs(score).max())
+music = score * 0.85 + drone * 0.18 + heart * 0.25 + hits * 0.5
 fade = np.minimum(1, np.minimum(t / 1.5, (total - t) / 2.0))
 music *= fade
 # ナレーション中はダッキング
 env = lp(np.abs(voice), 0.0005) * 8
-music *= 1 / (1 + np.clip(env, 0, 1.5) * 0.5)
-mix = voice + music * 0.55
+music *= 1 / (1 + np.clip(env, 0, 1.5) * 0.6)
+mix = voice + music * 0.5
 mix /= max(1e-6, np.abs(mix).max()) / 0.92
 write_wav(WORK / "audio.wav", mix)
+write_wav(WORK / "music_only.wav", music / max(1e-6, np.abs(music).max()) * 0.8)
+
+if os.environ.get("AUDIO_ONLY"):
+    # 既存の映像トラックはそのままに、音声だけ差し替える
+    src = OUT / "breach_top5_short.mp4"; tmp = WORK / "video_only.mp4"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-map", "0:v", "-c", "copy", str(tmp)], check=True)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(tmp), "-i", str(WORK / "audio.wav"), "-map", "0:v", "-map", "1:a",
+                    "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", str(src)], check=True)
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-c:v", "libx264", "-profile:v", "main", "-level", "4.1",
+                    "-pix_fmt", "yuv420p", "-preset", "slow", "-b:v", "1400k", "-maxrate", "2000k", "-bufsize", "4000k",
+                    "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", "-movflags", "+faststart", "-tag:v", "avc1",
+                    str(OUT / "breach_top5_short_compat.mp4")], check=True)
+    print("audio replaced"); raise SystemExit
 
 # ---- ビジュアル素材 ----
 def make_logo_plate(rank, name, sub):
