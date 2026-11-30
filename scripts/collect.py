@@ -89,7 +89,7 @@ def parse_list_page(page: str, src: dict, now: datetime):
         title = re.sub(r"\s+", " ", title)
         if len(title) < 8:
             continue
-        before = page[max(last_end, m.start() - 600): m.start()]
+        before = page[max(last_end, m.start() - src.get("date_window", 600)): m.start()]
         dates = list(DATE_RE.finditer(re.sub(r"<[^>]+>", " ", before)))
         published = None
         if dates:
@@ -104,6 +104,8 @@ def parse_list_page(page: str, src: dict, now: datetime):
             except ValueError:
                 published = None
         last_end = m.end()
+        if src.get("require_date") and not published:
+            continue  # home pages: only dated links are news (skips menus and banners)
         kws = src.get("keywords")
         if kws and not any(k in title for k in kws):
             continue
