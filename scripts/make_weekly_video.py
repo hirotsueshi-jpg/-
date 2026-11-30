@@ -46,7 +46,7 @@ YouTube用の横型スライド動画「今週の労働ニュースまとめ」�
 - 読み上げ原稿は合計で1800〜2100字（約6分）。話し言葉で、一文は40字前後まで。記号や括弧、英字略語の多用は避けます。
 - 数字は読み間違えにくい書き方にします（例: 5.01% → 5.01パーセント）。
 - スライド構成: opening 1枚（あいさつと今週の一番の話題）→ agenda 1枚（今週のラインナップ、points に3〜6項目）
-  → news 6〜8枚 → summary 1枚（今週のポイント）→ ending 1枚（チャンネル登録と概要欄のサイトの案内）。
+  → news 6〜8枚 → summary 1枚（今週のポイント）→ ending 1枚（文言は固定の決まり文句に差し替えるので、narration は空でかまいません）。
 - 各スライドの heading は28字以内、points は画面に出す要点で0〜3個、各24字以内。
 - chapter はYouTubeの目次に使う短い名前（12字以内）。
 - 中立な語り口で、特定の政党・団体への支持や批判はしません。"""
@@ -165,7 +165,11 @@ def render(slide: dict, span: str, index: int, total: int, caption: str) -> Imag
             d.text((W // 2, y), line, font=hf, fill=mv.FG, anchor="mt")
             y += 120
         if kind == "ending":
-            d.text((W // 2, y + 30), mv.CONFIG["base_url"], font=f(44), fill=mv.ACCENT, anchor="mt")
+            sub = (mv.VCFG.get("ending") or {}).get("sub")
+            if sub:
+                d.text((W // 2, y + 10), sub, font=f(52), fill=mv.ACCENT, anchor="mt")
+                y += 80
+            d.text((W // 2, y + 30), mv.CONFIG["base_url"], font=f(44), fill=mv.MUTED, anchor="mt")
             credit = mv.VCFG.get("credit", "")
             if credit:
                 d.text((W // 2, y + 110), credit, font=f(30), fill=mv.MUTED, anchor="mt")
@@ -248,7 +252,7 @@ def main() -> None:
         return
     span = f"{posts[0]['date'][5:].replace('-', '/')}〜{posts[-1]['date'][5:].replace('-', '/')}"
 
-    script = mock_script(posts, span) if use_mock else write_script(posts, span)
+    script = mv.with_fixed_ending(mock_script(posts, span) if use_mock else write_script(posts, span), "weekly_narration")
     work = mv.OUT / slug
     work.mkdir(parents=True, exist_ok=True)
     speaker = None if use_mock else mv.voicevox_speaker()

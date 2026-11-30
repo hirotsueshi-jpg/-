@@ -47,7 +47,13 @@
     "speed": 1.1,
     "credit": "VOICEVOX:青山龍星",
     "max_age_days": 3,
-    "youtube_privacy": "public"
+    "youtube_privacy": "public",
+    "ending": {
+      "heading": "ぜひチャンネル登録を",
+      "sub": "毎日、労働ニュースをお届け",
+      "shorts_narration": "毎日、働く人に大事な労働ニュースを届けます。チャンネル登録、ぜひよろしくお願いします。",
+      "weekly_narration": "このチャンネルでは毎日、働く人に大事な労働ニュースを届けています。チャンネル登録、ぜひよろしくお願いします。"
+    }
   },
   "youtube_channel_url": "",
   "official_sources": [
