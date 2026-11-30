@@ -128,6 +128,11 @@ def main() -> None:
                 f.write(f"## ファクトチェック: {date}\n\n{report}\n")
         return
 
+    import json
+    if not json.loads((ROOT / "config.json").read_text(encoding="utf-8")).get("factcheck", True):
+        print("fact-check is turned off (config.json: factcheck = false)")
+        return
+
     body_path = BUILD / "pr_body.md"
     if not body_path.exists():
         print("no draft was made today; nothing to check")
