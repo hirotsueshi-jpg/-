@@ -383,6 +383,8 @@ def make(post: dict, use_mock: bool) -> None:
     VIDEO_DATA.mkdir(parents=True, exist_ok=True)
     (VIDEO_DATA / f"{slug}.json").write_text(json.dumps({
         "youtube_title": script["youtube_title"],
+        "youtube_description": description,
+        "youtube_tags": script["youtube_tags"],
         "duration_sec": round(t),
         "slides": [{"heading": s["heading"], "narration": s["narration"]} for s in script["slides"]],
     }, ensure_ascii=False, indent=2), encoding="utf-8")
