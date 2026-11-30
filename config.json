@@ -45,7 +45,8 @@
     "style": "ノーマル",
     "speed": 1.1,
     "credit": "VOICEVOX:青山龍星",
-    "max_age_days": 3
+    "max_age_days": 3,
+    "youtube_privacy": "public"
   },
   "youtube_channel_url": ""
 }
