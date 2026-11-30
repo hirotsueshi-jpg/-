@@ -1,4 +1,4 @@
-"""Make a ~2 minute narrated slide video (MP4) from a published post.
+"""Make a ~50 second vertical narrated slide video (YouTube Shorts, MP4) from a published post.
 
 For each recently published post without a video yet:
   1. Claude writes slide text + narration script + YouTube title/description
@@ -38,7 +38,7 @@ OUT = ROOT / "build" / "video"
 JST = timezone(timedelta(hours=9))
 MODEL = "claude-opus-5-5"
 VOICEVOX = os.environ.get("VOICEVOX_URL", "http://localhost:50021")
-W, H = 1920, 1080
+W, H = 1080, 1920
 RATE = 24000
 
 FONT_CANDIDATES = [
@@ -48,22 +48,23 @@ FONT_CANDIDATES = [
 ]
 
 SYSTEM = """あなたは労働ニュース番組の構成作家です。公開済みのニュースまとめ記事をもとに、
-約2分のスライド動画の構成と読み上げ原稿を作ります。
+YouTubeショート用の縦型スライド動画（約50秒）の構成と読み上げ原稿を作ります。
 
 ルール:
 - 内容は渡された記事に書かれていることだけを使います。新しい事実・数字を足さないでください。
 - 「要確認」と書かれた点は動画では触れないか、断定せずに伝えます。
-- 読み上げ原稿は合計で600〜700字（約2分）。話し言葉で、一文を短く。記号や括弧、英字略語の多用は避け、読み上げやすくします。
+- 読み上げ原稿は合計で260〜300字（約50秒、60秒を超えないこと）。話し言葉で、一文を短く（30字前後）。記号や括弧、英字略語の多用は避け、読み上げやすくします。
+- 最初の一文で一番大きなニュースを言い切り、視聴者を引きつけます（「こんにちは」などのあいさつは不要）。
 - 数字は読み間違えにくい書き方にします（例: 5.01% → 5.01パーセント）。
-- スライドは「オープニング1枚 → ニュース4〜6枚 → エンディング1枚」。記事の項目が多い場合は重要なものに絞ります。
-- 各スライドの points は画面に出す要点で、1〜3個、各25字以内。
-- エンディングでは「詳しくは概要欄のサイトで」と案内し、チャンネル登録を一言お願いします。
+- スライドは「オープニング1枚 → ニュース2〜3枚 → エンディング1枚」。記事の中から特に重要なものだけに絞ります。
+- 各スライドの heading は20字以内、points は画面に出す要点で0〜2個、各16字以内。
+- エンディングは一文だけで、「詳しくはプロフィールのリンクから」と案内し、フォローを一言お願いします。
 - 中立な語り口で、特定の政党・団体への支持や批判はしません。"""
 
 SCHEMA = {
     "type": "object",
     "properties": {
-        "youtube_title": {"type": "string", "description": "YouTubeの動画タイトル（全角50字以内、日付と一番大きな話題を含む）"},
+        "youtube_title": {"type": "string", "description": "YouTubeショートのタイトル（全角40字以内、一番大きな話題を含み、末尾に #Shorts）"},
         "youtube_summary": {"type": "string", "description": "YouTube概要欄の冒頭に置く要約（2〜3文）"},
         "youtube_tags": {"type": "array", "items": {"type": "string"}, "description": "YouTubeのタグ（5〜10個）"},
         "slides": {
@@ -73,7 +74,7 @@ SCHEMA = {
                 "properties": {
                     "kind": {"type": "string", "enum": ["opening", "news", "ending"]},
                     "label": {"type": "string", "description": "画面左上の小見出し（例: 春闘・賃金）。10字以内"},
-                    "heading": {"type": "string", "description": "スライドの見出し（30字以内）"},
+                    "heading": {"type": "string", "description": "スライドの見出し（20字以内）"},
                     "points": {"type": "array", "items": {"type": "string"}},
                     "narration": {"type": "string", "description": "このスライドで読み上げる原稿"},
                 },
@@ -149,12 +150,12 @@ def mock_script(post: dict) -> dict:
         "youtube_tags": ["連合", "春闘"],
         "slides": [
             {"kind": "opening", "label": "労働ニュース", "heading": post["title"], "points": [],
-             "narration": "こんにちは。今日の労働ニュースをお伝えします。"},
-            {"kind": "news", "label": "春闘・賃金", "heading": "今春闘の平均賃上げ率は5.01パーセント、3年連続で5%台に",
-             "points": ["連合の集計で平均賃上げ率は5.01%", "3年連続で5%の大台", "中小・非正規への波及が焦点"],
+             "narration": "今年の春闘、賃上げ率は3年連続で5パーセント台になりました。"},
+            {"kind": "news", "label": "春闘・賃金", "heading": "春闘の賃上げ率5.01%",
+             "points": ["3年連続で5%の大台", "中小への波及が焦点"],
              "narration": "まずは春闘です。連合の集計で、今年の平均賃上げ率は5.01パーセントでした。"},
-            {"kind": "ending", "label": "", "heading": "詳しくは概要欄のサイトで", "points": [],
-             "narration": "詳しくは概要欄のサイトをご覧ください。チャンネル登録もお願いします。"},
+            {"kind": "ending", "label": "", "heading": "詳しくはサイトで", "points": [],
+             "narration": "詳しくはプロフィールのリンクから。フォローもお願いします。"},
         ],
     }
 
@@ -190,64 +191,70 @@ FG = (240, 240, 240)
 MUTED = (160, 168, 184)
 ACCENT = (214, 58, 47)
 CARD = (30, 38, 56)
+M = 80  # side margin
+# YouTube Shorts overlays its buttons on the right and its title at the bottom,
+# so keep text inside y=180..1560 and away from the right edge.
+SAFE_RIGHT = W - 140
 
 
-def render_slide(slide: dict, date: str, index: int, total: int) -> Image.Image:
+def centered(d, lines, f, y, step, fill):
+    for line in lines:
+        d.text((W // 2, y), line, font=f, fill=fill, anchor="mt")
+        y += step
+    return y
+
+
+def render_slide(slide: dict, date: str, index: int, total: int, caption: str = "") -> Image.Image:
     img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
-    d.rectangle([0, 0, W, 14], fill=ACCENT)
-    # footer
-    d.text((80, H - 80), CONFIG["site_title"], font=font(30), fill=MUTED)
-    d.text((W - 80, H - 80), date, font=font(30), fill=MUTED, anchor="ra")
+    d.rectangle([0, 0, W, 16], fill=ACCENT)
+    d.text((M, 70), CONFIG["site_title"], font=font(36), fill=MUTED)
+    d.text((M, 120), date.replace("-", "."), font=font(32), fill=MUTED)
 
     if slide["kind"] == "opening":
-        d.text((W // 2, 300), CONFIG["site_title"], font=font(56), fill=ACCENT, anchor="mm")
-        d.text((W // 2, 380), date.replace("-", "年", 1).replace("-", "月", 1) + "日", font=font(44), fill=MUTED, anchor="mm")
-        y = 500
-        for line in wrap(d, slide["heading"], font(84), W - 320)[:3]:
-            d.text((W // 2, y), line, font=font(84), fill=FG, anchor="mm")
-            y += 110
-        return img
-
-    if slide["kind"] == "ending":
-        y = 380
-        for line in wrap(d, slide["heading"], font(80), W - 320)[:2]:
-            d.text((W // 2, y), line, font=font(80), fill=FG, anchor="mm")
-            y += 110
-        d.text((W // 2, y + 60), CONFIG["base_url"], font=font(44), fill=ACCENT, anchor="mm")
+        d.text((W // 2, 420), "今日の労働ニュース", font=font(56), fill=ACCENT, anchor="mt")
+        hf = font(96)
+        centered(d, wrap(d, slide["heading"], hf, W - 2 * M)[:4], hf, 560, 130, FG)
+    elif slide["kind"] == "ending":
+        hf = font(80)
+        y = centered(d, wrap(d, slide["heading"], hf, W - 2 * M)[:3], hf, 600, 110, FG)
+        d.text((W // 2, y + 60), "▶ プロフィールのリンクから", font=font(48), fill=ACCENT, anchor="mt")
         credit = VCFG.get("credit", "")
         if credit:
-            d.text((W // 2, H - 170), credit, font=font(30), fill=MUTED, anchor="mm")
-        return img
+            d.text((W // 2, 1180), credit, font=font(34), fill=MUTED, anchor="mt")
+    else:
+        label = slide["label"] or "ニュース"
+        lf = font(44)
+        lw = d.textlength(label, font=lf)
+        d.rounded_rectangle([M, 260, M + lw + 64, 340], radius=40, fill=ACCENT)
+        d.text((M + 32, 300), label, font=lf, fill=(255, 255, 255), anchor="lm")
+        d.text((SAFE_RIGHT, 300), f"{index}/{total}", font=font(40), fill=MUTED, anchor="rm")
+        hf = font(84)
+        y = 400
+        for line in wrap(d, slide["heading"], hf, SAFE_RIGHT - M)[:4]:
+            d.text((M, y), line, font=hf, fill=FG)
+            y += 112
+        pts = slide["points"][:2]
+        if pts:
+            pf = font(54)
+            rows = [wrap(d, p, pf, SAFE_RIGHT - M - 120)[:2] for p in pts]
+            top = y + 40
+            bottom = top + 40 + sum(len(r) * 74 + 36 for r in rows)
+            d.rounded_rectangle([M, top, SAFE_RIGHT, bottom], radius=28, fill=CARD)
+            y = top + 40
+            for r in rows:
+                d.ellipse([M + 40, y + 22, M + 62, y + 44], fill=ACCENT)
+                for line in r:
+                    d.text((M + 90, y), line, font=pf, fill=FG)
+                    y += 74
+                y += 36
 
-    # news slide
-    label = slide["label"] or "ニュース"
-    lf = font(36)
-    lw = d.textlength(label, font=lf)
-    d.rounded_rectangle([80, 70, 80 + lw + 56, 136], radius=33, fill=ACCENT)
-    d.text((108, 103), label, font=lf, fill=(255, 255, 255), anchor="lm")
-    d.text((W - 80, 103), f"{index}/{total}", font=font(32), fill=MUTED, anchor="rm")
-
-    hf = font(68)
-    y = 190
-    for line in wrap(d, slide["heading"], hf, W - 160)[:3]:
-        d.text((80, y), line, font=hf, fill=FG)
-        y += 92
-
-    pts = slide["points"][:3]
-    if pts:
-        pf = font(48)
-        top = y + 40
-        rows = [wrap(d, p, pf, W - 340)[:2] for p in pts]
-        height = sum(len(r) * 66 + 44 for r in rows) + 40
-        d.rounded_rectangle([80, top, W - 80, min(top + height, H - 120)], radius=24, fill=CARD)
-        y = top + 40
-        for r in rows:
-            d.ellipse([130, y + 18, 150, y + 38], fill=ACCENT)
-            for line in r:
-                d.text((180, y), line, font=pf, fill=FG)
-                y += 66
-            y += 44
+    if caption:  # burned-in subtitles: many Shorts viewers watch muted
+        cf = font(58)
+        lines = wrap(d, caption, cf, W - 2 * M - 40)[:3]
+        top = 1560 - len(lines) * 78 - 40
+        d.rounded_rectangle([M - 20, top, W - M + 20, 1560], radius=24, fill=(0, 0, 0))
+        centered(d, lines, cf, top + 26, 78, (255, 235, 120))
     return img
 
 
@@ -313,39 +320,41 @@ def make(post: dict, use_mock: bool) -> None:
     speaker = None if use_mock else voicevox_speaker()
 
     news_total = sum(1 for s in script["slides"] if s["kind"] == "news")
-    segments, captions, t, n = [], [], 0.0, 0
-    for i, slide in enumerate(script["slides"]):
+    segments, captions, t, n, k = [], [], 0.0, 0, 0
+    for slide in script["slides"]:
         if slide["kind"] == "news":
             n += 1
-        render_slide(slide, post["date"], n, news_total).save(work / f"s{i:02d}.png")
-
-        audio = silence(0.5)
-        t += 0.5
-        for sent in sentences(slide["narration"]):
+        sents = sentences(slide["narration"]) or [""]
+        for j, sent in enumerate(sents):
             if use_mock:
                 clip = silence(len(sent) / 6.5)  # ~6.5 chars/sec, roughly VOICEVOX speed
             else:
-                clip = pcm(tts(sent, speaker))
+                clip = pcm(tts(sent, speaker)) if sent else b""
+            lead = 0.3 if j == 0 else 0.0
+            tail = 0.5 if j == len(sents) - 1 else 0.25
             dur = len(clip) / 2 / RATE
-            captions.append((t, t + dur, sent))
-            audio += clip + silence(0.3)
-            t += dur + 0.3
-        audio += silence(0.5)
-        t += 0.5
-        with wave.open(str(work / f"s{i:02d}.wav"), "wb") as w:
-            w.setnchannels(1)
-            w.setsampwidth(2)
-            w.setframerate(RATE)
-            w.writeframes(audio)
+            if sent:
+                captions.append((t + lead, t + lead + dur, sent))
+            audio = silence(lead) + clip + silence(tail)
+            t += lead + dur + tail
 
-        seg = work / f"s{i:02d}.mp4"
-        subprocess.run(
-            ["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-framerate", "30", "-i", str(work / f"s{i:02d}.png"),
-             "-i", str(work / f"s{i:02d}.wav"), "-c:v", "libx264", "-tune", "stillimage", "-pix_fmt", "yuv420p",
-             "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-shortest", str(seg)],
-            check=True,
-        )
-        segments.append(seg)
+            render_slide(slide, post["date"], n, news_total, sent).save(work / f"s{k:02d}.png")
+            with wave.open(str(work / f"s{k:02d}.wav"), "wb") as w:
+                w.setnchannels(1)
+                w.setsampwidth(2)
+                w.setframerate(RATE)
+                w.writeframes(audio)
+            seg = work / f"s{k:02d}.mp4"
+            subprocess.run(
+                ["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-framerate", "30", "-i", str(work / f"s{k:02d}.png"),
+                 "-i", str(work / f"s{k:02d}.wav"), "-c:v", "libx264", "-tune", "stillimage", "-pix_fmt", "yuv420p",
+                 "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-shortest", str(seg)],
+                check=True,
+            )
+            segments.append(seg)
+            k += 1
+    if t > 60:
+        print(f"warn: video is {t:.0f} sec; YouTube Shorts work best under 60 sec", file=sys.stderr)
 
     (work / "list.txt").write_text("".join(f"file '{s.name}'\n" for s in segments))
     mp4 = OUT / f"{slug}.mp4"
@@ -378,7 +387,7 @@ def make(post: dict, use_mock: bool) -> None:
 
     with open(OUT / "made.txt", "a") as f:
         f.write(slug + "\n")
-    print(f"made {mp4.relative_to(ROOT)}: {round(t)} sec, {len(narration)} chars, {len(segments)} slides")
+    print(f"made {mp4.relative_to(ROOT)}: {round(t)} sec, {len(narration)} chars, {len(script['slides'])} slides")
 
 
 def main() -> None:

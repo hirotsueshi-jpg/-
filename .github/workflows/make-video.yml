@@ -62,7 +62,7 @@ jobs:
             mp4="https://github.com/$repo/releases/download/$tag/$slug.mp4"
             srt="https://github.com/$repo/releases/download/$tag/$slug.srt"
             {
-              echo "$slug の記事の動画ができました。"
+              echo "$slug の記事のショート動画ができました。"
               echo
               echo "## 1. 動画をスマホに保存する"
               echo "$mp4"
