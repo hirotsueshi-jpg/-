@@ -59,6 +59,9 @@ jobs:
         run: python scripts/make_video.py
       - name: YouTubeに投稿する
         if: hashFiles('build/video/made.txt') != ''
+        # A failed upload must not lose the video: the next step still publishes
+        # it to Releases and the issue falls back to manual-upload instructions.
+        continue-on-error: true
         env:
           YT_CLIENT_ID: ${{ secrets.YT_CLIENT_ID }}
           YT_CLIENT_SECRET: ${{ secrets.YT_CLIENT_SECRET }}
