@@ -74,7 +74,15 @@ SCHEMA = {
 
 
 def call_claude(candidates: list[dict]) -> dict:
+    import os
+
     import anthropic
+
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        raise SystemExit(
+            "APIキーが見つかりません。GitHubの Settings → Secrets and variables → Actions に "
+            "ANTHROPIC_API_KEY という名前で登録してください。"
+        )
 
     listing = "\n".join(
         f"[{i}] {c['title']}（{c['source'] or '媒体不明'}）" for i, c in enumerate(candidates)
