@@ -59,7 +59,7 @@ YouTubeショート用の縦型スライド動画（約50秒）の構成と読�
 - スライドは「オープニング1枚 → ニュース2〜3枚 → エンディング1枚」。記事の中から、現場で働く人の給料・働き方・暮らしへの影響が大きいものだけに絞ります。
 - 各ニュースでは「働く人にとって何が変わるか」を一言で伝えます。
 - 各スライドの heading は20字以内、points は画面に出す要点で0〜2個、各16字以内。
-- エンディングは一文だけで、「詳しくはプロフィールのリンクから」と案内し、フォローを一言お願いします。
+- エンディングのスライドは1枚だけ入れます（文言は固定の決まり文句に差し替えるので、narration は空でかまいません）。
 - 中立な語り口で、特定の政党・団体への支持や批判はしません。"""
 
 SCHEMA = {
@@ -161,6 +161,17 @@ def mock_script(post: dict) -> dict:
     }
 
 
+def with_fixed_ending(script: dict, key: str) -> dict:
+    """Replace the ending slide with the channel's fixed sign-off (config video.ending)."""
+    end = VCFG.get("ending")
+    if not end:
+        return script
+    slides = [s for s in script["slides"] if s["kind"] != "ending"]
+    slides.append({"kind": "ending", "label": "", "chapter": "エンディング", "heading": end["heading"],
+                   "points": [], "narration": end[key]})
+    return {**script, "slides": slides}
+
+
 # ---------- slides ----------
 
 def font(size: int) -> ImageFont.FreeTypeFont:
@@ -221,7 +232,8 @@ def render_slide(slide: dict, date: str, index: int, total: int, caption: str = 
     elif slide["kind"] == "ending":
         hf = font(80)
         y = centered(d, wrap(d, slide["heading"], hf, W - 2 * M)[:3], hf, 600, 110, FG)
-        d.text((W // 2, y + 60), "▶ プロフィールのリンクから", font=font(48), fill=ACCENT, anchor="mt")
+        sub = (VCFG.get("ending") or {}).get("sub", "▶ プロフィールのリンクから")
+        d.text((W // 2, y + 60), sub, font=font(52), fill=ACCENT, anchor="mt")
         credit = VCFG.get("credit", "")
         if credit:
             d.text((W // 2, 1180), credit, font=font(34), fill=MUTED, anchor="mt")
@@ -317,7 +329,7 @@ def srt_time(t: float) -> str:
 
 def make(post: dict, use_mock: bool) -> None:
     slug = post["slug"]
-    script = mock_script(post) if use_mock else write_script(post)
+    script = with_fixed_ending(mock_script(post) if use_mock else write_script(post), "shorts_narration")
     work = OUT / slug
     work.mkdir(parents=True, exist_ok=True)
     speaker = None if use_mock else voicevox_speaker()
