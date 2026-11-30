@@ -66,9 +66,14 @@ def main(fixture: str | None = None) -> None:
         except Exception as e:  # one failing query should not stop the run
             print(f"warn: query {q!r} failed: {e}", file=sys.stderr)
 
+    ex_sources = CONFIG.get("exclude_sources", [])
+    ex_words = CONFIG.get("exclude_keywords", [])
+
     results, titles = [], set()
     for it in sorted(items, key=lambda x: x["published"] or "", reverse=True):
         if not it["title"] or it["url"] in seen or it["title"] in titles:
+            continue
+        if any(s in it["source"] for s in ex_sources) or any(w in it["title"] for w in ex_words):
             continue
         if it["published"] and not fixture and datetime.fromisoformat(it["published"]) < cutoff:
             continue
