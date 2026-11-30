@@ -26,10 +26,15 @@ SYSTEM = """あなたは労働組合・労使関係に詳しい編集者です�
 働く人と労働組合関係者にとって重要なものを選び、毎日のニュースまとめの下書きを作ります。
 
 編集方針:
-- 連合（日本労働組合総連合会）と、その加盟産別・単組（UAゼンセン、自動車総連、電機連合、JAM、基幹労連、自治労、情報労連、電力総連、私鉄総連、JP労組など）の動きを最優先で選びます。
-- 次に、春闘・賃金・最低賃金・労働法制など、組合員の暮らしに関わる一般の労働ニュースを選びます。
+- 最も重視するのは「現場で働く人の仕事と暮らしに直接、大きく影響するニュース」です。たとえば、
+  賃金・最低賃金・ボーナス、労働時間・残業・休日、雇用の安定（解雇・雇い止め・非正規の待遇）、
+  職場の安全・労災・ハラスメント、社会保険・年金・育児や介護の休業制度、ストライキや労使交渉の結果などです。
+- 「自分の給料や働き方に何が起きるか」がはっきりするニュースほど上位にし、items は影響が大きい順に並べます。
+- 連合（日本労働組合総連合会）と加盟産別・単組（UAゼンセン、自動車総連、電機連合、JAM、基幹労連、自治労、情報労連、電力総連、私鉄総連、JP労組など）の動きは、
+  働く人への影響があるもの（賃上げ要求・交渉結果・政策要請など）を優先します。組織内の行事・研修・講演など、現場への影響が小さいものは他に候補がない場合だけ選びます。
 - 全労連・全労協や共産党系の団体・媒体のニュースは選びません。
 - 日本国内のニュースだけを選びます。海外の労働組合や外国の労働法制のニュースは選びません。
+- 「公式発表」と付いた候補（連合の公式サイト、厚生労働省）は一次情報なので優先します。報道と同じ出来事なら1つにまとめ、公式発表も出典に含めます。
 
 厳守すること:
 - 事実として書いてよいのは、渡された見出しと媒体名から読み取れることだけです。見出しにない数字・人名・経緯を足さないでください。
@@ -44,7 +49,7 @@ SCHEMA = {
     "type": "object",
     "properties": {
         "title": {"type": "string", "description": "記事タイトル（30字以内、その日の一番大きな話題を含める）"},
-        "lead": {"type": "string", "description": "今日のまとめ（2〜3文）"},
+        "lead": {"type": "string", "description": "今日のまとめ（2〜3文）。働く人への影響が一番大きいニュースから書く"},
         "items": {
             "type": "array",
             "items": {
@@ -56,7 +61,7 @@ SCHEMA = {
                         "enum": ["春闘・賃金", "労働争議・スト", "労働法・制度", "組合の動き", "職場の問題", "その他"],
                     },
                     "summary": {"type": "string", "description": "何が起きたか（見出しから読み取れる範囲、1〜2文）"},
-                    "commentary": {"type": "string", "description": "解説の下書き（背景・働く人への影響、2〜3文）"},
+                    "commentary": {"type": "string", "description": "解説の下書き（2〜3文）。現場で働く人の給料・働き方・手続きに具体的に何が起きるか、職場や給与明細で確認すべきことを中心に書く"},
                     "source_indexes": {
                         "type": "array",
                         "items": {"type": "integer"},
@@ -93,7 +98,8 @@ def call_claude(candidates: list[dict]) -> dict:
         )
 
     listing = "\n".join(
-        f"[{i}] {c['title']}（{c['source'] or '媒体不明'}）" for i, c in enumerate(candidates)
+        f"[{i}] {c['title']}（{c['source'] or '媒体不明'}{'・公式発表' if c.get('official') else ''}）"
+        for i, c in enumerate(candidates)
     )
     prompt = (
         f"今日は{datetime.now(JST):%Y年%m月%d日}です。以下は直近の労働関連ニュースの見出し候補です。\n"
@@ -161,6 +167,12 @@ def render(digest: dict, candidates: list[dict], date: str) -> str:
         srcs = [candidates[i] for i in item["source_indexes"] if 0 <= i < len(candidates)]
         if srcs:
             lines.append("出典: " + " / ".join(f"[{s['source'] or '記事'}]({s['url']})" for s in srcs))
+            # Some official sources require a specific credit line (e.g. 厚生労働省 / PDL1.0).
+            attributions = {o["name"]: o["attribution"] for o in CONFIG.get("official_sources", []) if o.get("attribution")}
+            for src in srcs:
+                if src["source"] in attributions:
+                    lines.append("")
+                    lines.append(attributions[src["source"]].format(url=src["url"]))
             lines.append("")
     return "\n".join(lines)
 

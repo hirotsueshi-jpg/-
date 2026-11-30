@@ -1,9 +1,11 @@
-"""Collect labor-union related news headlines from Google News RSS.
+"""Collect labor-union related news headlines from Google News RSS
+and from official list pages (連合, 厚生労働省; see official_sources in config.json).
 
 Writes candidates to build/candidates.json. Already-published URLs
 (recorded in data/seen.json) are skipped so the same story is not repeated.
 """
 
+import html
 import json
 import re
 import sys
@@ -14,9 +16,11 @@ from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
+JST = timezone(timedelta(hours=9))
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
 SEEN_PATH = ROOT / "data" / "seen.json"
+FIRST_SEEN_PATH = ROOT / "data" / "official_first_seen.json"
 OUT_PATH = ROOT / "build" / "candidates.json"
 
 # Hangul / simplified-Chinese-only text etc. means the article is not Japanese.
@@ -56,6 +60,87 @@ def parse_feed(xml_bytes: bytes, query: str):
         }
 
 
+DATE_RE = re.compile(r"(20\d\d)\s*[年./-]\s*(\d{1,2})\s*[月./-]\s*(\d{1,2})|(\d{1,2})月(\d{1,2})日")
+ANCHOR_RE = re.compile(r"<a\s[^>]*?href=[\"']([^\"']+)[\"'][^>]*>(.*?)</a>", re.S | re.I)
+
+
+def decode(raw: bytes) -> str:
+    head = raw[:2000].decode("ascii", "ignore").lower()
+    for enc in ("utf-8", "shift_jis", "euc-jp"):
+        if enc.replace("_", "-") in head or enc in head:
+            return raw.decode(enc, "ignore")
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return raw.decode("cp932", "ignore")
+
+
+def parse_list_page(page: str, src: dict, now: datetime):
+    """Read article links from an official news list page, whatever its exact markup.
+
+    Each link matching src["link_pattern"] becomes an item; its date is the last
+    date written in the HTML just before the link (list pages put dates first)."""
+    items, last_end = [], 0
+    for m in ANCHOR_RE.finditer(page):
+        href, inner = m.group(1), m.group(2)
+        if not re.search(src["link_pattern"], href):
+            continue
+        title = html.unescape(re.sub(r"<[^>]+>", "", inner)).strip()
+        title = re.sub(r"\s+", " ", title)
+        if len(title) < 8:
+            continue
+        before = page[max(last_end, m.start() - 600): m.start()]
+        dates = list(DATE_RE.finditer(re.sub(r"<[^>]+>", " ", before)))
+        published = None
+        if dates:
+            d = dates[-1]
+            try:
+                if d.group(1):
+                    published = datetime(int(d.group(1)), int(d.group(2)), int(d.group(3)), tzinfo=JST)
+                else:
+                    published = datetime(now.year, int(d.group(4)), int(d.group(5)), tzinfo=JST)
+                    if published > now + timedelta(days=1):  # "12月28日" seen in January
+                        published = published.replace(year=now.year - 1)
+            except ValueError:
+                published = None
+        last_end = m.end()
+        kws = src.get("keywords")
+        if kws and not any(k in title for k in kws):
+            continue
+        items.append({
+            "title": title,
+            "url": urllib.parse.urljoin(src.get("base", src["url"]), href),
+            "source": src["name"],
+            "published": published.isoformat() if published else None,
+            "query": "official",
+            "official": True,
+        })
+        if len(items) >= src.get("max_items", 10):
+            break
+    return items
+
+
+def collect_official(now: datetime) -> list[dict]:
+    # Links without a date on the list page get the time we first saw them,
+    # so an old link is offered once and then ages out like everything else.
+    first_seen = json.loads(FIRST_SEEN_PATH.read_text(encoding="utf-8")) if FIRST_SEEN_PATH.exists() else {}
+    out = []
+    for src in CONFIG.get("official_sources", []):
+        try:
+            got = parse_list_page(decode(fetch(src["url"])), src, now)
+            print(f"official: {src['name']}: {len(got)} items ({sum(1 for g in got if g['published'])} dated)")
+            for g in got:
+                first_seen.setdefault(g["url"], now.isoformat())
+                g["published"] = g["published"] or first_seen[g["url"]]
+            out.extend(got)
+        except Exception as e:  # one site being down should not stop the run
+            print(f"warn: official source {src['name']!r} failed: {e}", file=sys.stderr)
+    FIRST_SEEN_PATH.parent.mkdir(exist_ok=True)
+    keep = sorted(first_seen.items(), key=lambda kv: kv[1])[-2000:]
+    FIRST_SEEN_PATH.write_text(json.dumps(dict(keep), ensure_ascii=False, indent=0), encoding="utf-8")
+    return out
+
+
 def main(fixture: str | None = None) -> None:
     seen = set(json.loads(SEEN_PATH.read_text(encoding="utf-8"))) if SEEN_PATH.exists() else set()
     cutoff = datetime.now(timezone.utc) - timedelta(hours=CONFIG["lookback_hours"])
@@ -71,11 +156,15 @@ def main(fixture: str | None = None) -> None:
         except Exception as e:  # one failing query should not stop the run
             print(f"warn: query {q!r} failed: {e}", file=sys.stderr)
 
+    if not fixture:
+        items.extend(collect_official(datetime.now(JST)))
+
     ex_sources = CONFIG.get("exclude_sources", [])
     ex_words = CONFIG.get("exclude_keywords", [])
 
     results, titles = [], set()
-    for it in sorted(items, key=lambda x: x["published"] or "", reverse=True):
+    # Official items first (so news volume never pushes them out), then newest first.
+    for it in sorted(items, key=lambda x: (bool(x.get("official")), x["published"] or ""), reverse=True):
         if not it["title"] or it["url"] in seen or it["title"] in titles:
             continue
         if any(s in it["source"] for s in ex_sources) or any(w in it["title"] for w in ex_words):
