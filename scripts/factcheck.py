@@ -78,7 +78,7 @@ def check(draft: str) -> str:
             system=SYSTEM,
             messages=messages,
             tools=tools,
-            output_config={"effort": "high"},
+            output_config={"effort": "medium"},
             betas=["server-side-fallback-2026-07-01"],
             fallbacks="default",
         ) as stream:
