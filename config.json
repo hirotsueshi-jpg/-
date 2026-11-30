@@ -49,10 +49,10 @@
     "max_age_days": 3,
     "youtube_privacy": "public",
     "ending": {
-      "heading": "ぜひチャンネル登録を",
+      "heading": "チャンネル登録を",
       "sub": "毎日、労働ニュースをお届け",
-      "shorts_narration": "毎日、働く人に大事な労働ニュースを届けます。チャンネル登録、ぜひよろしくお願いします。",
-      "weekly_narration": "このチャンネルでは毎日、働く人に大事な労働ニュースを届けています。チャンネル登録、ぜひよろしくお願いします。"
+      "shorts_narration": "毎日お届けします。チャンネル登録、お願いします。",
+      "weekly_narration": "毎日、労働ニュースをお届けしています。チャンネル登録、お願いします。"
     }
   },
   "youtube_channel_url": "",
