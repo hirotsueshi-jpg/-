@@ -59,6 +59,9 @@ YouTubeショート用の縦型スライド動画（約50秒）の構成と読�
 - スライドは「オープニング1枚 → ニュース2〜3枚 → エンディング1枚」。記事の中から、現場で働く人の給料・働き方・暮らしへの影響が大きいものだけに絞ります。
 - 各ニュースでは「働く人にとって何が変わるか」を一言で伝えます。
 - 各スライドの heading は20字以内、points は画面に出す要点で0〜2個、各16字以内。
+- オープニングのスライドは、今日取り上げるトピックの一覧にします。points に、続くニュースのスライドと同じ順で、
+  トピックを短く2〜3個（各10字以内。例:「最低賃金 沖縄・熊本」「裁量労働制の見直し」）入れます。heading は「今日のトピック」とします。
+  narration は一番大きなニュースを言い切る一文だけにします。
 - エンディングのスライドは1枚だけ入れます（文言は固定の決まり文句に差し替えるので、narration は空でかまいません）。
 - 中立な語り口で、特定の政党・団体への支持や批判はしません。"""
 
@@ -150,7 +153,8 @@ def mock_script(post: dict) -> dict:
         "youtube_summary": "テスト用の動画です。",
         "youtube_tags": ["連合", "春闘"],
         "slides": [
-            {"kind": "opening", "label": "労働ニュース", "heading": post["title"], "points": [],
+            {"kind": "opening", "label": "労働ニュース", "heading": "今日のトピック",
+             "points": ["沖縄・熊本 最低賃金UP", "裁量労働制の見直し", "JAM ベア要求"],
              "narration": "今年の春闘、賃上げ率は3年連続で5パーセント台になりました。"},
             {"kind": "news", "label": "春闘・賃金", "heading": "春闘の賃上げ率5.01%",
              "points": ["3年連続で5%の大台", "中小への波及が焦点"],
@@ -226,9 +230,22 @@ def render_slide(slide: dict, date: str, index: int, total: int, caption: str = 
     d.text((M, 120), date.replace("-", "."), font=font(32), fill=MUTED)
 
     if slide["kind"] == "opening":
-        d.text((W // 2, 420), "今日の労働ニュース", font=font(56), fill=ACCENT, anchor="mt")
-        hf = font(96)
-        centered(d, wrap(d, slide["heading"], hf, W - 2 * M)[:4], hf, 560, 130, FG)
+        d.text((W // 2, 380), "今日の労働ニュース", font=font(64), fill=ACCENT, anchor="mt")
+        topics = slide["points"][:3]
+        if topics:  # a short list of today's topics
+            tf = font(74)
+            y = 560
+            for n, t in enumerate(topics, 1):
+                lines = wrap(d, t, tf, W - 2 * M - 150)[:2]
+                d.rounded_rectangle([M, y - 20, W - M, y + len(lines) * 104 + 10], radius=28, fill=CARD)
+                d.text((M + 40, y), f"{n}", font=tf, fill=ACCENT)
+                for line in lines:
+                    d.text((M + 130, y), line, font=tf, fill=FG)
+                    y += 104
+                y += 60
+        else:
+            hf = font(96)
+            centered(d, wrap(d, slide["heading"], hf, W - 2 * M)[:4], hf, 560, 130, FG)
     elif slide["kind"] == "ending":
         hf = font(80)
         y = centered(d, wrap(d, slide["heading"], hf, W - 2 * M)[:3], hf, 600, 110, FG)
