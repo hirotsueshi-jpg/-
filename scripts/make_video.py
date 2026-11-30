@@ -58,6 +58,7 @@ YouTubeショート用の縦型スライド動画（約50秒）の構成と読�
 - 数字は読み間違えにくい書き方にします（例: 5.01% → 5.01パーセント）。
 - スライドは「オープニング1枚 → ニュース2〜3枚 → エンディング1枚」。記事の中から、現場で働く人の給料・働き方・暮らしへの影響が大きいものだけに絞ります。
 - 各ニュースでは「働く人にとって何が変わるか」を一言で伝えます。
+- 順番は、全国の働く人に影響するニュース（法律・制度の見直し、全国的な春闘方針など）を先に、特定の地域だけのニュース（ある県の最低賃金など）を後にします。
 - 各スライドの heading は20字以内、points は画面に出す要点で0〜2個、各16字以内。
 - オープニングのスライドは、今日取り上げるトピックの一覧にします。points に、続くニュースのスライドと同じ順で、
   トピックを短く2〜3個（各10字以内。例:「最低賃金 沖縄・熊本」「裁量労働制の見直し」）入れます。heading は「今日のトピック」とします。
@@ -129,6 +130,9 @@ def write_script(post: dict) -> dict:
     if not os.environ.get("ANTHROPIC_API_KEY"):
         raise SystemExit("APIキーが見つかりません（ANTHROPIC_API_KEY）。")
     prompt = f"番組名: {CONFIG['site_title']}\n日付: {post['date']}\n\n# {post['title']}\n\n{post['body']}"
+    note = os.environ.get("VIDEO_NOTE", "").strip()
+    if note:  # the editor's instruction for this video (e.g. the order of the news)
+        prompt += f"\n\n編集者からの指示（必ず従う）: {note}"
     client = anthropic.Anthropic()
     response = client.beta.messages.create(
         model=MODEL,
