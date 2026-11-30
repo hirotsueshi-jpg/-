@@ -30,6 +30,7 @@ SYSTEM = """あなたは労働組合・労使関係に詳しい編集者です�
 - 次に、春闘・賃金・最低賃金・労働法制など、組合員の暮らしに関わる一般の労働ニュースを選びます。
 - 全労連・全労協や共産党系の団体・媒体のニュースは選びません。
 - 日本国内のニュースだけを選びます。海外の労働組合や外国の労働法制のニュースは選びません。
+- 「公式発表」と付いた候補（連合の公式サイト、厚生労働省）は一次情報なので優先します。報道と同じ出来事なら1つにまとめ、公式発表も出典に含めます。
 
 厳守すること:
 - 事実として書いてよいのは、渡された見出しと媒体名から読み取れることだけです。見出しにない数字・人名・経緯を足さないでください。
@@ -93,7 +94,8 @@ def call_claude(candidates: list[dict]) -> dict:
         )
 
     listing = "\n".join(
-        f"[{i}] {c['title']}（{c['source'] or '媒体不明'}）" for i, c in enumerate(candidates)
+        f"[{i}] {c['title']}（{c['source'] or '媒体不明'}{'・公式発表' if c.get('official') else ''}）"
+        for i, c in enumerate(candidates)
     )
     prompt = (
         f"今日は{datetime.now(JST):%Y年%m月%d日}です。以下は直近の労働関連ニュースの見出し候補です。\n"
@@ -161,6 +163,12 @@ def render(digest: dict, candidates: list[dict], date: str) -> str:
         srcs = [candidates[i] for i in item["source_indexes"] if 0 <= i < len(candidates)]
         if srcs:
             lines.append("出典: " + " / ".join(f"[{s['source'] or '記事'}]({s['url']})" for s in srcs))
+            # Some official sources require a specific credit line (e.g. 厚生労働省 / PDL1.0).
+            attributions = {o["name"]: o["attribution"] for o in CONFIG.get("official_sources", []) if o.get("attribution")}
+            for src in srcs:
+                if src["source"] in attributions:
+                    lines.append("")
+                    lines.append(attributions[src["source"]].format(url=src["url"]))
             lines.append("")
     return "\n".join(lines)
 

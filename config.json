@@ -48,5 +48,56 @@
     "max_age_days": 3,
     "youtube_privacy": "public"
   },
-  "youtube_channel_url": ""
+  "youtube_channel_url": "",
+  "official_sources": [
+    {
+      "name": "連合（公式）",
+      "url": "https://www.jtuc-rengo.or.jp/news/news_list.php",
+      "base": "https://www.jtuc-rengo.or.jp/news/",
+      "link_pattern": "detail|id=",
+      "max_items": 5
+    },
+    {
+      "name": "連合 談話（公式）",
+      "url": "https://www.jtuc-rengo.or.jp/news/article_list.php",
+      "base": "https://www.jtuc-rengo.or.jp/news/",
+      "link_pattern": "detail|id=",
+      "max_items": 5
+    },
+    {
+      "name": "厚生労働省",
+      "url": "https://www.mhlw.go.jp/new-info/index.html",
+      "base": "https://www.mhlw.go.jp/",
+      "link_pattern": "/stf/|/content/",
+      "max_items": 15,
+      "keywords": [
+        "労働",
+        "賃金",
+        "雇用",
+        "労災",
+        "働き方",
+        "ハラスメント",
+        "職業",
+        "求人",
+        "求職",
+        "非正規",
+        "パート",
+        "派遣",
+        "育児休業",
+        "介護休業",
+        "労使",
+        "春闘",
+        "労働組合",
+        "年金",
+        "社会保険",
+        "安全衛生",
+        "過労",
+        "テレワーク",
+        "女性活躍",
+        "障害者雇用",
+        "外国人労働"
+      ],
+      "attribution": "出典：厚生労働省ホームページ（{url}）を加工して作成"
+    }
+  ]
 }

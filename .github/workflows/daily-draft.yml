@@ -33,6 +33,7 @@ jobs:
           add-paths: |
             posts/*.md
             data/seen.json
+            data/official_first_seen.json
           commit-message: "下書き: 今日の労働ニュース"
           title: "【確認待ち】今日の労働ニュース下書き"
           body-path: build/pr_body.md
