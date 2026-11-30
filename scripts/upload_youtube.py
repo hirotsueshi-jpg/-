@@ -90,14 +90,16 @@ def main() -> None:
         return
 
     # Values pasted from a phone often carry stray spaces or line breaks.
+    # Invisible characters (zero-width spaces etc.) are not removed by split(),
+    # so keep only the characters these values can actually contain.
     for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"):
-        os.environ[k] = "".join(os.environ[k].split())
+        os.environ[k] = re.sub(r"[^A-Za-z0-9._/-]", "", os.environ[k])
     cid = os.environ["YT_CLIENT_ID"]
     if not re.fullmatch(r"[0-9]+-[0-9a-z]+\.apps\.googleusercontent\.com", cid):
         # Describe the shape only; never print the value itself.
         print(
             "YT_CLIENT_ID の形が正しくありません（長さ "
-            f"{len(cid)} 文字、末尾が .apps.googleusercontent.com {'です' if cid.endswith('.apps.googleusercontent.com') else 'ではありません'}）。"
+            f"{len(cid)} 文字、末尾の15文字は「{cid[-15:]}」）。"
             "Google Cloud の「クライアント」画面の「クライアント ID」をそのままコピーして登録し直してください。",
             file=sys.stderr,
         )
