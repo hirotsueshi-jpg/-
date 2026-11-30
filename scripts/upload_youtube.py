@@ -89,6 +89,20 @@ def main() -> None:
         print(f"YouTube secrets not set ({', '.join(missing)}); skipping upload")
         return
 
+    # Values pasted from a phone often carry stray spaces or line breaks.
+    for k in ("YT_CLIENT_ID", "YT_CLIENT_SECRET", "YT_REFRESH_TOKEN"):
+        os.environ[k] = "".join(os.environ[k].split())
+    cid = os.environ["YT_CLIENT_ID"]
+    if not re.fullmatch(r"[0-9]+-[0-9a-z]+\.apps\.googleusercontent\.com", cid):
+        # Describe the shape only; never print the value itself.
+        print(
+            "YT_CLIENT_ID の形が正しくありません（長さ "
+            f"{len(cid)} 文字、末尾が .apps.googleusercontent.com {'です' if cid.endswith('.apps.googleusercontent.com') else 'ではありません'}）。"
+            "Google Cloud の「クライアント」画面の「クライアント ID」をそのままコピーして登録し直してください。",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
     from googleapiclient.http import MediaFileUpload
