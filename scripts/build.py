@@ -32,6 +32,10 @@ ul.list{list-style:none;padding:0}ul.list li{background:var(--card);border:1px s
 ul.list a{font-weight:700;text-decoration:none;color:var(--fg)}em{color:var(--muted);font-style:normal;font-size:.8rem}
 .cta{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:2em 0;text-align:center}
 .cta a{display:block;margin:8px 0;padding:12px;border-radius:10px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700}
+.video{position:relative;aspect-ratio:16/9;margin:1em 0;border-radius:12px;overflow:hidden;background:#000}
+.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.script{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:2em 0}
+.script summary{font-weight:700;cursor:pointer}.script p{font-size:.95rem}
 .note{font-size:.8rem;color:var(--muted)}footer{padding:30px 16px 50px;color:var(--muted);font-size:.8rem}
 """
 
@@ -54,9 +58,31 @@ def parse_post(path: Path) -> dict | None:
         "title": meta.get("title", path.stem),
         "date": meta.get("date", path.stem),
         "tags": [t.strip() for t in meta.get("tags", "").split(",") if t.strip()],
+        "youtube": youtube_id(meta.get("youtube", "")),
         "html": markdown.markdown(body),
         "text": re.sub(r"\s+", " ", re.sub(r"[#*\[\]()]", "", body)).strip(),
     }
+
+
+def youtube_id(value: str) -> str:
+    """Accept a YouTube URL (watch / youtu.be / shorts) or a bare video id."""
+    m = re.search(r"(?:v=|youtu\.be/|shorts/|embed/)([A-Za-z0-9_-]{11})", value) or re.fullmatch(r"([A-Za-z0-9_-]{11})", value)
+    return m.group(1) if m else ""
+
+
+def video_html(p: dict) -> tuple[str, str]:
+    """(player at the top, script section at the bottom) for a post."""
+    player = ""
+    if p["youtube"]:
+        player = ('<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/'
+                  f'{p["youtube"]}" title="動画で見る" allowfullscreen loading="lazy"></iframe></div>')
+    data = ROOT / "data" / "videos" / f"{p['slug']}.json"
+    script = ""
+    if p["youtube"] and data.exists():
+        v = json.loads(data.read_text(encoding="utf-8"))
+        paras = "".join(f"<p>{html.escape(s['narration'])}</p>" for s in v["slides"])
+        script = f'<details class="script"><summary>動画の台本を読む</summary>{paras}</details>'
+    return player, script
 
 
 def ad_slot() -> str:
@@ -105,8 +131,9 @@ def main() -> None:
 
     for p in posts:
         tags = "".join(f'<span class="tag">{html.escape(t)}</span>' for t in p["tags"])
+        player, script = video_html(p)
         body = (f'<h1 class="post-title">{html.escape(p["title"])}</h1><p class="meta">{p["date"]}</p>{tags}'
-                f"{ad_slot()}{p['html']}{cta()}{ad_slot()}")
+                f"{player}{ad_slot()}{p['html']}{script}{cta()}{ad_slot()}")
         (OUT / f"{p['slug']}.html").write_text(page(f"{p['title']}｜{CONFIG['site_title']}", body, p["text"], f"{p['slug']}.html"), encoding="utf-8")
 
     items = "".join(

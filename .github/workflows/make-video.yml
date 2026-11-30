@@ -1,0 +1,85 @@
+name: 動画を作る
+
+on:
+  push:
+    branches: [main]
+    paths: ["posts/*.md"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: make-video
+  cancel-in-progress: false
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    services:
+      voicevox:
+        image: voicevox/voicevox_engine:cpu-ubuntu22.04-0.26.1
+        ports: ["50021:50021"]
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: 日本語フォントとffmpegを入れる
+        run: sudo apt-get update -q && sudo apt-get install -y -q fonts-noto-cjk ffmpeg
+      - name: 読み上げエンジンの起動を待つ
+        run: |
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:50021/version && exit 0
+            sleep 3
+          done
+          echo "VOICEVOX did not start" && exit 1
+      - name: 台本・スライド・音声を作って動画にする
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python scripts/make_video.py
+      - name: 動画を置いてお知らせを出す
+        if: hashFiles('build/video/made.txt') != ''
+        run: |
+          set -e
+          repo="${{ github.repository }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/videos
+          git commit -m "動画の台本を保存"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+          while read -r slug; do
+            tag="video-$slug"
+            gh release create "$tag" "build/video/$slug.mp4" "build/video/$slug.srt" \
+              --title "動画 $slug" --notes-file "build/video/$slug-youtube.md" --target main
+            mp4="https://github.com/$repo/releases/download/$tag/$slug.mp4"
+            srt="https://github.com/$repo/releases/download/$tag/$slug.srt"
+            {
+              echo "$slug の記事の動画ができました。"
+              echo
+              echo "## 1. 動画をスマホに保存する"
+              echo "$mp4"
+              echo "（開くとダウンロードされます。字幕ファイル: $srt ）"
+              echo
+              echo "## 2. YouTubeアプリで投稿する"
+              echo "下のタイトル・説明・タグをコピーして使ってください。"
+              echo
+              cat "build/video/$slug-youtube.md"
+              echo
+              echo "## 3. YouTubeのURLを記事に書く"
+              echo "https://github.com/$repo/edit/main/posts/$slug.md を開き、"
+              echo "\`draft: false\` の次の行に \`youtube: （動画のURL）\` を書き足して保存すると、記事ページに動画と台本が載ります。"
+              echo
+              echo "終わったらこのお知らせを閉じてください。"
+            } > /tmp/issue.md
+            gh api "repos/$repo/issues" -f title="【動画ができました】$slug" -F body=@/tmp/issue.md > /dev/null
+          done < build/video/made.txt
+
+          gh workflow run publish.yml --ref main
