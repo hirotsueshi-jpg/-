@@ -45,7 +45,7 @@ def request_body(slug: str) -> dict:
             break
         tags.append(tag)
     title = clean(meta["youtube_title"])
-    if "#shorts" not in title.lower():
+    if meta.get("format") != "long" and "#shorts" not in title.lower():
         title = f"{title} #Shorts"
     return {
         "snippet": {
@@ -127,13 +127,27 @@ def main() -> None:
         while resp is None:
             _, resp = req.next_chunk()
         vid = resp["id"]
-        url = f"https://youtube.com/shorts/{vid}"
+        meta_path = VIDEO_DATA / f"{slug}.json"
+        meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        is_long = meta.get("format") == "long"
+        url = f"https://youtu.be/{vid}" if is_long else f"https://youtube.com/shorts/{vid}"
         requested = body["status"]["privacyStatus"]
         privacy = resp.get("status", {}).get("privacyStatus", "unknown")
         (OUT / f"{slug}-uploaded.json").write_text(
             json.dumps({"id": vid, "url": url, "requested": requested, "privacy": privacy}), encoding="utf-8"
         )
-        add_to_post(slug, url)
+        if is_long:
+            # Weekly videos have no post file; the site reads the URL from the JSON.
+            meta["youtube"] = url
+            meta_path.write_text(json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8")
+            thumb = OUT / f"{slug}-thumb.png"
+            if thumb.exists():
+                try:  # custom thumbnails need a phone-verified channel; skip quietly if not allowed
+                    youtube.thumbnails().set(videoId=vid, media_body=MediaFileUpload(str(thumb), mimetype="image/png")).execute()
+                except Exception as e:
+                    print(f"warn: thumbnail not set ({e.__class__.__name__}); verify the channel by phone to allow it", file=sys.stderr)
+        else:
+            add_to_post(slug, url)
         print(f"uploaded {slug}: {url} (requested={requested}, got={privacy})")
         if requested != privacy:
             print("warn: YouTube kept the video at a different privacy setting; "

@@ -4,8 +4,14 @@ on:
   push:
     branches: [main]
     paths: ["posts/*.md"]
+  schedule:
+    - cron: "41 22 * * 6" # 毎週日曜 7:41 (日本時間) に週1回の長尺動画
   workflow_dispatch:
     inputs:
+      weekly:
+        description: "週1回の長尺動画を作る"
+        type: boolean
+        default: false
       redo:
         description: "作り直す記事の日付（例: 2026-11-30）。空なら新しい記事だけ"
         required: false
@@ -45,7 +51,7 @@ jobs:
           done
           echo "VOICEVOX did not start" && exit 1
       - name: 作り直す記事の準備
-        if: inputs.redo != ''
+        if: inputs.redo != '' && !inputs.weekly
         env:
           REDO: ${{ inputs.redo }}
         run: |
@@ -56,7 +62,14 @@ jobs:
       - name: 台本・スライド・音声を作って動画にする
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: python scripts/make_video.py
+          WEEKLY: ${{ github.event_name == 'schedule' || inputs.weekly }}
+          REDO: ${{ inputs.redo }}
+        run: |
+          if [ "$WEEKLY" = "true" ]; then
+            if [ -n "$REDO" ]; then python scripts/make_weekly_video.py --force; else python scripts/make_weekly_video.py; fi
+          else
+            python scripts/make_video.py
+          fi
       - name: YouTubeに投稿する
         if: hashFiles('build/video/made.txt') != ''
         # A failed upload must not lose the video: the next step still publishes
@@ -81,6 +94,7 @@ jobs:
 
           while read -r slug; do
             tag="video-$slug"
+            gh release delete "$tag" -y --cleanup-tag 2>/dev/null || true  # when remaking
             gh release create "$tag" "build/video/$slug.mp4" "build/video/$slug.srt" \
               --title "動画 $slug" --notes-file "build/video/$slug-youtube.md" --target main
             mp4="https://github.com/$repo/releases/download/$tag/$slug.mp4"
@@ -89,7 +103,8 @@ jobs:
             {
               if [ -f "$up" ]; then
                 url=$(jq -r .url "$up"); req=$(jq -r .requested "$up"); got=$(jq -r .privacy "$up")
-                echo "$slug の記事のショート動画を作り、YouTubeに投稿しました。"
+                case "$slug" in week-*) kind="週1回のまとめ動画";; *) kind="記事のショート動画";; esac
+                echo "$slug の$kind を作り、YouTubeに投稿しました。"
                 echo
                 echo "▶ $url"
                 echo
@@ -98,7 +113,7 @@ jobs:
                   echo "審査を受けていないプログラムからの投稿は非公開に固定される制限のためです。"
                   echo "この動画は削除して、下のファイルをYouTubeアプリから手動で投稿してください（記事の \`youtube:\` の行も書き換えてください）。"
                 else
-                  echo "公開状態: $got。記事ページにも動画を載せました。"
+                  echo "公開状態: $got。サイトにも動画を載せました。"
                 fi
                 echo
                 echo "動画ファイル: $mp4"
