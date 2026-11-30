@@ -37,7 +37,7 @@ YouTube用の横型スライド動画「今週の労働ニュースまとめ」�
 編集方針:
 - 現場で働く人の仕事と暮らし（賃金、労働時間、雇用の安定、職場の安全、社会保険や休業制度など）に大きく影響するニュースを中心にします。
 - 連合と加盟産別の動きは、働く人への影響があるもの（賃上げ・交渉結果・政策要請など）を優先し、組織内の行事は扱いません。
-- 1週間の中から影響の大きい順に6〜8本を選び、関連するものはまとめます。各ニュースで「働く人にとって何が変わるか」を伝えます。
+- 1週間の中から影響の大きい順に6〜8本を選び、関連するものはまとめます。全国に影響するニュースを先に、特定の地域だけのニュースは後にし、各地の最低賃金のような地域の話題は1本にまとめます。各ニュースで「働く人にとって何が変わるか」を伝えます。
 - 最後に「今週のポイント」として、来週以降に職場で確認しておきたいことを短く整理します。
 
 ルール:
@@ -103,6 +103,9 @@ def write_script(posts: list[dict], span: str) -> dict:
         raise SystemExit("APIキーが見つかりません（ANTHROPIC_API_KEY）。")
     articles = "\n\n".join(f"## {p['date']} {p['title']}\n\n{p['body']}" for p in posts)
     prompt = f"番組名: {mv.CONFIG['site_title']}\n対象期間: {span}\n\n{articles}"
+    note = os.environ.get("VIDEO_NOTE", "").strip()
+    if note:
+        prompt += f"\n\n編集者からの指示（必ず従う）: {note}"
     client = anthropic.Anthropic()
     with client.beta.messages.stream(
         model=mv.MODEL,

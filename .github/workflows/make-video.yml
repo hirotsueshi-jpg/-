@@ -16,6 +16,10 @@ on:
         description: "作り直す記事の日付（例: 2026-11-30）。空なら新しい記事だけ"
         required: false
         default: ""
+      note:
+        description: "台本への指示（例: ニュースの順番を 1.裁量労働制 2.JAM 3.最低賃金 にする）"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -62,6 +66,7 @@ jobs:
       - name: 台本・スライド・音声を作って動画にする
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          VIDEO_NOTE: ${{ inputs.note }}
           WEEKLY: ${{ github.event_name == 'schedule' || inputs.weekly }}
           REDO: ${{ inputs.redo }}
         run: |
