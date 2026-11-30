@@ -1,0 +1,395 @@
+"""Make a ~2 minute narrated slide video (MP4) from a published post.
+
+For each recently published post without a video yet:
+  1. Claude writes slide text + narration script + YouTube title/description
+  2. Pillow renders 1920x1080 slides
+  3. VOICEVOX (local engine on port 50021) reads the narration
+  4. ffmpeg joins slides and audio into build/video/<date>.mp4 (+ .srt captions)
+
+Writes data/videos/<date>.json (script, used by the site) and
+build/video/<date>-youtube.md (text to paste into YouTube).
+Dates that were made are listed in build/video/made.txt.
+
+Usage:
+  python scripts/make_video.py            # needs ANTHROPIC_API_KEY and VOICEVOX
+  python scripts/make_video.py --mock     # no API / no TTS: sample script, silent audio
+"""
+
+import io
+import json
+import os
+import re
+import subprocess
+import sys
+import urllib.parse
+import urllib.request
+import wave
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
+VCFG = CONFIG.get("video", {})
+POSTS = ROOT / "posts"
+VIDEO_DATA = ROOT / "data" / "videos"
+OUT = ROOT / "build" / "video"
+JST = timezone(timedelta(hours=9))
+MODEL = "claude-opus-5-5"
+VOICEVOX = os.environ.get("VOICEVOX_URL", "http://localhost:50021")
+W, H = 1920, 1080
+RATE = 24000
+
+FONT_CANDIDATES = [
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+]
+
+SYSTEM = """あなたは労働ニュース番組の構成作家です。公開済みのニュースまとめ記事をもとに、
+約2分のスライド動画の構成と読み上げ原稿を作ります。
+
+ルール:
+- 内容は渡された記事に書かれていることだけを使います。新しい事実・数字を足さないでください。
+- 「要確認」と書かれた点は動画では触れないか、断定せずに伝えます。
+- 読み上げ原稿は合計で600〜700字（約2分）。話し言葉で、一文を短く。記号や括弧、英字略語の多用は避け、読み上げやすくします。
+- 数字は読み間違えにくい書き方にします（例: 5.01% → 5.01パーセント）。
+- スライドは「オープニング1枚 → ニュース4〜6枚 → エンディング1枚」。記事の項目が多い場合は重要なものに絞ります。
+- 各スライドの points は画面に出す要点で、1〜3個、各25字以内。
+- エンディングでは「詳しくは概要欄のサイトで」と案内し、チャンネル登録を一言お願いします。
+- 中立な語り口で、特定の政党・団体への支持や批判はしません。"""
+
+SCHEMA = {
+    "type": "object",
+    "properties": {
+        "youtube_title": {"type": "string", "description": "YouTubeの動画タイトル（全角50字以内、日付と一番大きな話題を含む）"},
+        "youtube_summary": {"type": "string", "description": "YouTube概要欄の冒頭に置く要約（2〜3文）"},
+        "youtube_tags": {"type": "array", "items": {"type": "string"}, "description": "YouTubeのタグ（5〜10個）"},
+        "slides": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "kind": {"type": "string", "enum": ["opening", "news", "ending"]},
+                    "label": {"type": "string", "description": "画面左上の小見出し（例: 春闘・賃金）。10字以内"},
+                    "heading": {"type": "string", "description": "スライドの見出し（30字以内）"},
+                    "points": {"type": "array", "items": {"type": "string"}},
+                    "narration": {"type": "string", "description": "このスライドで読み上げる原稿"},
+                },
+                "required": ["kind", "label", "heading", "points", "narration"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    "required": ["youtube_title", "youtube_summary", "youtube_tags", "slides"],
+    "additionalProperties": False,
+}
+
+
+# ---------- posts ----------
+
+def read_post(path: Path) -> dict | None:
+    text = path.read_text(encoding="utf-8")
+    m = re.match(r"^---\n(.*?)\n---\n(.*)$", text, re.S)
+    if not m:
+        return None
+    meta = dict(
+        (k.strip(), v.strip()) for k, v in (l.split(":", 1) for l in m.group(1).splitlines() if ":" in l)
+    )
+    if meta.get("draft", "false").lower() == "true":
+        return None
+    body = re.sub(r"<!--.*?-->", "", m.group(2), flags=re.S)
+    body = re.sub(r"^出典:.*$", "", body, flags=re.M)  # links are not needed for the script
+    return {"date": meta.get("date", path.stem), "title": meta.get("title", ""), "body": body.strip()}
+
+
+def posts_needing_video() -> list[dict]:
+    days = VCFG.get("max_age_days", 3)
+    cutoff = (datetime.now(JST) - timedelta(days=days)).strftime("%Y-%m-%d")
+    todo = []
+    for f in sorted(POSTS.glob("*.md"), reverse=True):
+        post = read_post(f)
+        if post and post["date"] >= cutoff and not (VIDEO_DATA / f"{f.stem}.json").exists():
+            post["slug"] = f.stem
+            todo.append(post)
+    return todo[:1]  # at most one video per run
+
+
+# ---------- script ----------
+
+def write_script(post: dict) -> dict:
+    import anthropic
+
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        raise SystemExit("APIキーが見つかりません（ANTHROPIC_API_KEY）。")
+    prompt = f"番組名: {CONFIG['site_title']}\n日付: {post['date']}\n\n# {post['title']}\n\n{post['body']}"
+    client = anthropic.Anthropic()
+    response = client.beta.messages.create(
+        model=MODEL,
+        max_tokens=16000,
+        system=SYSTEM,
+        messages=[{"role": "user", "content": prompt}],
+        output_config={"effort": "medium", "format": {"type": "json_schema", "schema": SCHEMA}},
+        betas=["server-side-fallback-2026-07-01"],
+        fallbacks="default",
+    )
+    if response.stop_reason == "refusal":
+        raise SystemExit(f"Claude declined the request: {response.stop_details}")
+    if response.stop_reason == "max_tokens":
+        raise SystemExit("Response was cut off (max_tokens).")
+    print(f"usage: in={response.usage.input_tokens} out={response.usage.output_tokens}")
+    return json.loads("".join(b.text for b in response.content if b.type == "text"))
+
+
+def mock_script(post: dict) -> dict:
+    return {
+        "youtube_title": f"【{post['date']}】{post['title']}",
+        "youtube_summary": "テスト用の動画です。",
+        "youtube_tags": ["連合", "春闘"],
+        "slides": [
+            {"kind": "opening", "label": "労働ニュース", "heading": post["title"], "points": [],
+             "narration": "こんにちは。今日の労働ニュースをお伝えします。"},
+            {"kind": "news", "label": "春闘・賃金", "heading": "今春闘の平均賃上げ率は5.01パーセント、3年連続で5%台に",
+             "points": ["連合の集計で平均賃上げ率は5.01%", "3年連続で5%の大台", "中小・非正規への波及が焦点"],
+             "narration": "まずは春闘です。連合の集計で、今年の平均賃上げ率は5.01パーセントでした。"},
+            {"kind": "ending", "label": "", "heading": "詳しくは概要欄のサイトで", "points": [],
+             "narration": "詳しくは概要欄のサイトをご覧ください。チャンネル登録もお願いします。"},
+        ],
+    }
+
+
+# ---------- slides ----------
+
+def font(size: int) -> ImageFont.FreeTypeFont:
+    for path in FONT_CANDIDATES:
+        if Path(path).exists():
+            return ImageFont.truetype(path, size)
+    raise SystemExit("日本語フォントが見つかりません（fonts-noto-cjk をインストールしてください）")
+
+
+def wrap(draw: ImageDraw.ImageDraw, text: str, f, width: int) -> list[str]:
+    lines, cur = [], ""
+    for ch in text:
+        if draw.textlength(cur + ch, font=f) > width and cur:
+            # don't start a line with closing punctuation
+            if ch in "、。）」』,.!?！？ー":
+                cur += ch
+                continue
+            lines.append(cur)
+            cur = ch
+        else:
+            cur += ch
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+BG = (18, 24, 38)
+FG = (240, 240, 240)
+MUTED = (160, 168, 184)
+ACCENT = (214, 58, 47)
+CARD = (30, 38, 56)
+
+
+def render_slide(slide: dict, date: str, index: int, total: int) -> Image.Image:
+    img = Image.new("RGB", (W, H), BG)
+    d = ImageDraw.Draw(img)
+    d.rectangle([0, 0, W, 14], fill=ACCENT)
+    # footer
+    d.text((80, H - 80), CONFIG["site_title"], font=font(30), fill=MUTED)
+    d.text((W - 80, H - 80), date, font=font(30), fill=MUTED, anchor="ra")
+
+    if slide["kind"] == "opening":
+        d.text((W // 2, 300), CONFIG["site_title"], font=font(56), fill=ACCENT, anchor="mm")
+        d.text((W // 2, 380), date.replace("-", "年", 1).replace("-", "月", 1) + "日", font=font(44), fill=MUTED, anchor="mm")
+        y = 500
+        for line in wrap(d, slide["heading"], font(84), W - 320)[:3]:
+            d.text((W // 2, y), line, font=font(84), fill=FG, anchor="mm")
+            y += 110
+        return img
+
+    if slide["kind"] == "ending":
+        y = 380
+        for line in wrap(d, slide["heading"], font(80), W - 320)[:2]:
+            d.text((W // 2, y), line, font=font(80), fill=FG, anchor="mm")
+            y += 110
+        d.text((W // 2, y + 60), CONFIG["base_url"], font=font(44), fill=ACCENT, anchor="mm")
+        credit = VCFG.get("credit", "")
+        if credit:
+            d.text((W // 2, H - 170), credit, font=font(30), fill=MUTED, anchor="mm")
+        return img
+
+    # news slide
+    label = slide["label"] or "ニュース"
+    lf = font(36)
+    lw = d.textlength(label, font=lf)
+    d.rounded_rectangle([80, 70, 80 + lw + 56, 136], radius=33, fill=ACCENT)
+    d.text((108, 103), label, font=lf, fill=(255, 255, 255), anchor="lm")
+    d.text((W - 80, 103), f"{index}/{total}", font=font(32), fill=MUTED, anchor="rm")
+
+    hf = font(68)
+    y = 190
+    for line in wrap(d, slide["heading"], hf, W - 160)[:3]:
+        d.text((80, y), line, font=hf, fill=FG)
+        y += 92
+
+    pts = slide["points"][:3]
+    if pts:
+        pf = font(48)
+        top = y + 40
+        rows = [wrap(d, p, pf, W - 340)[:2] for p in pts]
+        height = sum(len(r) * 66 + 44 for r in rows) + 40
+        d.rounded_rectangle([80, top, W - 80, min(top + height, H - 120)], radius=24, fill=CARD)
+        y = top + 40
+        for r in rows:
+            d.ellipse([130, y + 18, 150, y + 38], fill=ACCENT)
+            for line in r:
+                d.text((180, y), line, font=pf, fill=FG)
+                y += 66
+            y += 44
+    return img
+
+
+# ---------- audio ----------
+
+def voicevox_speaker() -> int:
+    with urllib.request.urlopen(f"{VOICEVOX}/speakers", timeout=30) as r:
+        speakers = json.load(r)
+    want, style = VCFG.get("speaker", "青山龍星"), VCFG.get("style", "ノーマル")
+    for sp in speakers:
+        if sp["name"] == want:
+            for st in sp["styles"]:
+                if st["name"] == style:
+                    return st["id"]
+            return sp["styles"][0]["id"]
+    names = ", ".join(s["name"] for s in speakers)
+    print(f"warn: speaker {want!r} not found; using {speakers[0]['name']}. available: {names}", file=sys.stderr)
+    return speakers[0]["styles"][0]["id"]
+
+
+def tts(text: str, speaker: int) -> bytes:
+    q = urllib.parse.urlencode({"text": text, "speaker": speaker})
+    req = urllib.request.Request(f"{VOICEVOX}/audio_query?{q}", method="POST")
+    with urllib.request.urlopen(req, timeout=120) as r:
+        query = json.load(r)
+    query["speedScale"] = VCFG.get("speed", 1.1)
+    query["outputSamplingRate"] = RATE
+    query["outputStereo"] = False
+    req = urllib.request.Request(
+        f"{VOICEVOX}/synthesis?speaker={speaker}", data=json.dumps(query).encode(),
+        headers={"Content-Type": "application/json"}, method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=300) as r:
+        return r.read()
+
+
+def pcm(wav_bytes: bytes) -> bytes:
+    with wave.open(io.BytesIO(wav_bytes)) as w:
+        assert w.getframerate() == RATE and w.getnchannels() == 1 and w.getsampwidth() == 2
+        return w.readframes(w.getnframes())
+
+
+def silence(sec: float) -> bytes:
+    return b"\x00\x00" * int(RATE * sec)
+
+
+def sentences(text: str) -> list[str]:
+    return [s for s in re.split(r"(?<=[。！？!?])", text.replace("\n", "")) if s.strip()]
+
+
+def srt_time(t: float) -> str:
+    ms = int(round(t * 1000))
+    return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+
+
+# ---------- main ----------
+
+def make(post: dict, use_mock: bool) -> None:
+    slug = post["slug"]
+    script = mock_script(post) if use_mock else write_script(post)
+    work = OUT / slug
+    work.mkdir(parents=True, exist_ok=True)
+    speaker = None if use_mock else voicevox_speaker()
+
+    news_total = sum(1 for s in script["slides"] if s["kind"] == "news")
+    segments, captions, t, n = [], [], 0.0, 0
+    for i, slide in enumerate(script["slides"]):
+        if slide["kind"] == "news":
+            n += 1
+        render_slide(slide, post["date"], n, news_total).save(work / f"s{i:02d}.png")
+
+        audio = silence(0.5)
+        t += 0.5
+        for sent in sentences(slide["narration"]):
+            if use_mock:
+                clip = silence(len(sent) / 6.5)  # ~6.5 chars/sec, roughly VOICEVOX speed
+            else:
+                clip = pcm(tts(sent, speaker))
+            dur = len(clip) / 2 / RATE
+            captions.append((t, t + dur, sent))
+            audio += clip + silence(0.3)
+            t += dur + 0.3
+        audio += silence(0.5)
+        t += 0.5
+        with wave.open(str(work / f"s{i:02d}.wav"), "wb") as w:
+            w.setnchannels(1)
+            w.setsampwidth(2)
+            w.setframerate(RATE)
+            w.writeframes(audio)
+
+        seg = work / f"s{i:02d}.mp4"
+        subprocess.run(
+            ["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-framerate", "30", "-i", str(work / f"s{i:02d}.png"),
+             "-i", str(work / f"s{i:02d}.wav"), "-c:v", "libx264", "-tune", "stillimage", "-pix_fmt", "yuv420p",
+             "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-shortest", str(seg)],
+            check=True,
+        )
+        segments.append(seg)
+
+    (work / "list.txt").write_text("".join(f"file '{s.name}'\n" for s in segments))
+    mp4 = OUT / f"{slug}.mp4"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(work / "list.txt"),
+                    "-c", "copy", "-movflags", "+faststart", str(mp4)], check=True)
+
+    (OUT / f"{slug}.srt").write_text(
+        "\n".join(f"{k}\n{srt_time(a)} --> {srt_time(b)}\n{s}\n" for k, (a, b, s) in enumerate(captions, 1)),
+        encoding="utf-8",
+    )
+
+    url = f"{CONFIG['base_url'].rstrip('/')}/{slug}.html"
+    credit = VCFG.get("credit", "")
+    description = f"{script['youtube_summary']}\n\n▼記事と出典はこちら\n{url}\n\n{CONFIG['site_description']}\n"
+    if credit:
+        description += f"\n音声: {credit}\n"
+    (OUT / f"{slug}-youtube.md").write_text(
+        f"## タイトル\n```\n{script['youtube_title']}\n```\n\n## 説明\n```\n{description}```\n\n"
+        f"## タグ\n```\n{', '.join(script['youtube_tags'])}\n```\n",
+        encoding="utf-8",
+    )
+
+    narration = "".join(s["narration"] for s in script["slides"])
+    VIDEO_DATA.mkdir(parents=True, exist_ok=True)
+    (VIDEO_DATA / f"{slug}.json").write_text(json.dumps({
+        "youtube_title": script["youtube_title"],
+        "duration_sec": round(t),
+        "slides": [{"heading": s["heading"], "narration": s["narration"]} for s in script["slides"]],
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    with open(OUT / "made.txt", "a") as f:
+        f.write(slug + "\n")
+    print(f"made {mp4.relative_to(ROOT)}: {round(t)} sec, {len(narration)} chars, {len(segments)} slides")
+
+
+def main() -> None:
+    todo = posts_needing_video()
+    if not todo:
+        print("no published post needs a video")
+        return
+    OUT.mkdir(parents=True, exist_ok=True)
+    for post in todo:
+        make(post, "--mock" in sys.argv)
+
+
+if __name__ == "__main__":
+    main()

@@ -22,8 +22,16 @@
     "最低賃金",
     "労働基準法 改正"
   ],
-  "exclude_sources": ["しんぶん赤旗", "赤旗"],
-  "exclude_keywords": ["全労連", "全労協", "赤旗", "共産党"],
+  "exclude_sources": [
+    "しんぶん赤旗",
+    "赤旗"
+  ],
+  "exclude_keywords": [
+    "全労連",
+    "全労協",
+    "赤旗",
+    "共産党"
+  ],
   "lookback_hours": 36,
   "max_candidates": 40,
   "max_items_per_post": 8,
@@ -31,5 +39,13 @@
   "newsletter_url": "",
   "newsletter_label": "毎週のまとめをメールで受け取る（無料）",
   "support_url": "",
-  "support_label": "詳しい解説記事（note）を読む"
+  "support_label": "詳しい解説記事（note）を読む",
+  "video": {
+    "speaker": "青山龍星",
+    "style": "ノーマル",
+    "speed": 1.1,
+    "credit": "VOICEVOX:青山龍星",
+    "max_age_days": 3
+  },
+  "youtube_channel_url": ""
 }
