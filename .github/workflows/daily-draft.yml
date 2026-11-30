@@ -25,6 +25,7 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: python scripts/summarize.py
       - name: 確認用のプルリクエストを作る
+        if: hashFiles('build/pr_body.md') != ''
         uses: peter-evans/create-pull-request@v7
         with:
           branch: draft/daily
@@ -34,10 +35,4 @@ jobs:
             data/seen.json
           commit-message: "下書き: 今日の労働ニュース"
           title: "【確認待ち】今日の労働ニュース下書き"
-          body: |
-            AIが作った今日の下書きです。
-
-            1. 「Files changed」で内容を確認する
-            2. 修正したいときは、ファイルの「…」メニューから「Edit file」で直す
-            3. 公開してよければ `draft: true` を `draft: false` に変えて保存する
-            4. 「Merge pull request」を押すと、サイトに公開されます
+          body-path: build/pr_body.md

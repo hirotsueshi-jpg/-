@@ -68,8 +68,15 @@ SCHEMA = {
             },
         },
         "tags": {"type": "array", "items": {"type": "string"}, "description": "記事のタグ（3〜6個）"},
+        "x_post": {
+            "type": "string",
+            "description": (
+                "X（旧Twitter）で記事を紹介する投稿文の案。全角120字以内。URLは入れない。"
+                "一番大きな話題を具体的に1つ挙げ、読みたくなる書き出しにする。末尾にハッシュタグを2〜3個（例: #連合 #春闘 #労働組合）"
+            ),
+        },
     },
-    "required": ["title", "lead", "items", "tags"],
+    "required": ["title", "lead", "items", "tags", "x_post"],
     "additionalProperties": False,
 }
 
@@ -129,6 +136,7 @@ def mock(candidates: list[dict]) -> dict:
             for i in picks
         ],
         "tags": ["テスト"],
+        "x_post": "（テスト）今日の労働ニュースをまとめました。 #連合 #春闘",
     }
 
 
@@ -157,17 +165,51 @@ def render(digest: dict, candidates: list[dict], date: str) -> str:
     return "\n".join(lines)
 
 
+def write_pr_body(digest: dict, date: str) -> None:
+    """Pull request description: review steps plus a ready-to-edit X post."""
+    url = f"{CONFIG['base_url'].rstrip('/')}/{date}.html"
+    n = len(digest["x_post"])
+    warn = f"\n> ⚠️ {n}字あります。Xの上限（全角140字）を超えないよう短くしてください。\n" if n > 140 else ""
+    body = f"""AIが作った今日の下書きです。
+
+## 公開の手順
+1. 「Files changed」で内容を確認する
+2. 直したいときは、ファイルの「…」メニューから「Edit file」で直す
+3. 公開してよければ `draft: true` を `draft: false` に変えて保存する
+4. 「Merge pull request」を押すと、数分でサイトに公開されます
+
+## X用の紹介文（案・{n}字）
+公開してから投稿してください。**自分の言葉に直してから**投稿すると、Xの「オリジナル投稿」として扱われやすくなります。
+{warn}
+**① 本文**（リンクなし）
+```
+{digest["x_post"]}
+```
+
+**② ①への返信**（記事のリンク）
+```
+詳しくはこちら👇
+{url}
+```
+"""
+    (ROOT / "build" / "pr_body.md").write_text(body, encoding="utf-8")
+
+
 def main() -> None:
     candidates = json.loads(CANDIDATES.read_text(encoding="utf-8"))
     if not candidates:
         print("no new candidates; nothing to do")
         return
-    digest = mock(candidates) if "--mock" in sys.argv else call_claude(candidates)
-
     date = datetime.now(JST).strftime("%Y-%m-%d")
     POSTS.mkdir(exist_ok=True)
     path = POSTS / f"{date}.md"
+    if path.exists() and "draft: false" in path.read_text(encoding="utf-8"):
+        print(f"{path.name} is already published; not overwriting it")
+        return
+
+    digest = mock(candidates) if "--mock" in sys.argv else call_claude(candidates)
     path.write_text(render(digest, candidates, date), encoding="utf-8")
+    write_pr_body(digest, date)
 
     used = {candidates[i]["url"] for it in digest["items"] for i in it["source_indexes"] if 0 <= i < len(candidates)}
     seen = set(json.loads(SEEN_PATH.read_text(encoding="utf-8"))) if SEEN_PATH.exists() else set()
