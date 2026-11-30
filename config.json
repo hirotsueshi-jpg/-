@@ -133,5 +133,6 @@
       "date_window": 250,
       "max_items": 6
     }
-  ]
+  ],
+  "factcheck": false
 }

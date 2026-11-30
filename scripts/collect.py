@@ -129,7 +129,21 @@ def collect_official(now: datetime) -> list[dict]:
     out = []
     for src in CONFIG.get("official_sources", []):
         try:
-            got = parse_list_page(decode(fetch(src["url"])), src, now)
+            page = decode(fetch(src["url"]))
+            got = parse_list_page(page, src, now)
+            if not got:
+                # Help find out why: how many links / dates the page has, and a few samples.
+                anchors = ANCHOR_RE.findall(page)
+                text = re.sub(r"<[^>]+>", " ", page)
+                print(f"debug: {src['name']}: {len(page)} chars, {len(anchors)} links, "
+                      f"{len(DATE_RE.findall(text))} dates, <title>={re.search(r'<title>(.*?)</title>', page, re.S | re.I).group(1).strip()[:40] if re.search(r'<title>', page, re.I) else '-'}")
+                for href, inner in anchors[:60]:
+                    t = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", inner)).strip()[:30]
+                    if t:
+                        print(f"debug:   link {href[:80]} | {t}")
+                for d in DATE_RE.finditer(text):
+                    print(f"debug:   date {d.group(0)} … {text[d.end():d.end() + 40].strip()[:40]}")
+                    break
             print(f"official: {src['name']}: {len(got)} items ({sum(1 for g in got if g['published'])} dated)")
             for g in got:
                 first_seen.setdefault(g["url"], now.isoformat())
