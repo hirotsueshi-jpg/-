@@ -5,6 +5,7 @@ Writes candidates to build/candidates.json. Already-published URLs
 """
 
 import json
+import re
 import sys
 import urllib.parse
 import urllib.request
@@ -17,6 +18,10 @@ ROOT = Path(__file__).resolve().parent.parent
 CONFIG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
 SEEN_PATH = ROOT / "data" / "seen.json"
 OUT_PATH = ROOT / "build" / "candidates.json"
+
+# Hangul / simplified-Chinese-only text etc. means the article is not Japanese.
+NON_JAPANESE = re.compile(r"[\uac00-\ud7af]")
+HAS_KANA = re.compile(r"[\u3040-\u30ff]")
 
 RSS_URL = "https://news.google.com/rss/search?q={q}&hl=ja&gl=JP&ceid=JP:ja"
 
@@ -74,6 +79,9 @@ def main(fixture: str | None = None) -> None:
         if not it["title"] or it["url"] in seen or it["title"] in titles:
             continue
         if any(s in it["source"] for s in ex_sources) or any(w in it["title"] for w in ex_words):
+            continue
+        # Japanese domestic news only: skip titles in other languages.
+        if NON_JAPANESE.search(it["title"] + it["source"]) or not HAS_KANA.search(it["title"]):
             continue
         if it["published"] and not fixture and datetime.fromisoformat(it["published"]) < cutoff:
             continue
