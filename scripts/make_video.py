@@ -170,17 +170,19 @@ def font(size: int) -> ImageFont.FreeTypeFont:
 
 
 def wrap(draw: ImageDraw.ImageDraw, text: str, f, width: int) -> list[str]:
+    """Wrap Japanese text to a pixel width without splitting numbers/latin words
+    (e.g. "1092円", "5.01%") and without starting a line with closing punctuation."""
+    tokens = re.findall(r"[0-9０-９][0-9０-９.,．，%％]*[円%％]?|[A-Za-z]+|[ァ-ヶー]+|.", text)
     lines, cur = [], ""
-    for ch in text:
-        if draw.textlength(cur + ch, font=f) > width and cur:
-            # don't start a line with closing punctuation
-            if ch in "、。）」』,.!?！？ー":
-                cur += ch
+    for tok in tokens:
+        if cur and draw.textlength(cur + tok, font=f) > width:
+            if tok in "、。）」』,.!?！？":
+                cur += tok
                 continue
             lines.append(cur)
-            cur = ch
+            cur = tok
         else:
-            cur += ch
+            cur += tok
     if cur:
         lines.append(cur)
     return lines
