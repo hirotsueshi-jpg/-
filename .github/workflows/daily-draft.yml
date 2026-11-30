@@ -1,0 +1,43 @@
+name: 毎朝の下書き作成
+
+on:
+  schedule:
+    - cron: "37 21 * * *" # 毎日 6:37 (日本時間)
+  workflow_dispatch: {} # GitHubアプリの「Run workflow」から手動実行もできます
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: ニュースを集める
+        run: python scripts/collect.py
+      - name: Claudeで下書きを作る
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: python scripts/summarize.py
+      - name: 確認用のプルリクエストを作る
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: draft/daily
+          delete-branch: true
+          add-paths: |
+            posts/*.md
+            data/seen.json
+          commit-message: "下書き: 今日の労働ニュース"
+          title: "【確認待ち】今日の労働ニュース下書き"
+          body: |
+            AIが作った今日の下書きです。
+
+            1. 「Files changed」で内容を確認する
+            2. 修正したいときは、ファイルの「…」メニューから「Edit file」で直す
+            3. 公開してよければ `draft: true` を `draft: false` に変えて保存する
+            4. 「Merge pull request」を押すと、サイトに公開されます

@@ -1,0 +1,24 @@
+{
+  "site_title": "労働組合ニュースまとめ",
+  "site_description": "労働組合・春闘・労働争議・労働法のニュースを毎日わかりやすくまとめ、現場目線で解説します。",
+  "base_url": "https://hirotsueshi-jpg.github.io/-",
+  "author": "編集部",
+  "queries": [
+    "労働組合",
+    "春闘",
+    "ストライキ",
+    "労働争議",
+    "団体交渉",
+    "連合 賃上げ",
+    "最低賃金",
+    "労働基準法 改正"
+  ],
+  "lookback_hours": 36,
+  "max_candidates": 40,
+  "max_items_per_post": 8,
+  "adsense_client": "",
+  "newsletter_url": "",
+  "newsletter_label": "毎週のまとめをメールで受け取る（無料）",
+  "support_url": "",
+  "support_label": "詳しい解説記事（note）を読む"
+}
