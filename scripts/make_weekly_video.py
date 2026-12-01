@@ -54,10 +54,12 @@ YouTube用の横型スライド動画「今週の労働ニュースまとめ」�
 SCHEMA = {
     "type": "object",
     "properties": {
-        "youtube_title": {"type": "string", "description": "動画タイトル（全角45字以内。【今週の労働ニュース】で始め、一番大きな話題を含む）"},
+        "youtube_title": {"type": "string", "description": (
+            "動画タイトル（全角45字以内）。【今週の労働ニュース】で始め、続けて働く人の給料・働き方・お金に何が起きるかを"
+            "自分ごとの言葉で書く（制度名から始めない。数字があれば入れる）。例:「【今週の労働ニュース】残業代どうなる？裁量労働制の見直し ほか」")},
         "youtube_summary": {"type": "string", "description": "概要欄の冒頭に置く要約（3〜4文）"},
         "youtube_tags": {"type": "array", "items": {"type": "string"}, "description": "タグ（8〜12個）"},
-        "thumbnail_text": {"type": "string", "description": "サムネイルに大きく出す文字（14字以内、一番大きな話題）"},
+        "thumbnail_text": {"type": "string", "description": "サムネイルに大きく出す文字（12字以内）。一番大きな話題を、制度名でなく働く人への影響で言う（例:「残業代が変わる？」）"},
         "slides": {
             "type": "array",
             "items": {
