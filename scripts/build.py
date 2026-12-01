@@ -32,6 +32,9 @@ ul.list{list-style:none;padding:0}ul.list li{background:var(--card);border:1px s
 ul.list a{font-weight:700;text-decoration:none;color:var(--fg)}em{color:var(--muted);font-style:normal;font-size:.8rem}
 .cta{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:2em 0;text-align:center}
 .cta a{display:block;margin:8px 0;padding:12px;border-radius:10px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700}
+.table{overflow-x:auto;margin:1em 0}.table table{border-collapse:collapse;font-size:.85rem;min-width:560px}
+.table th,.table td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.table th{background:var(--card)}
 .video.wide{aspect-ratio:16/9;max-width:none}
 .weekly{display:block;background:var(--card);border:2px solid var(--accent);border-radius:12px;padding:14px 16px;margin:16px 0;text-decoration:none;color:var(--fg)}
 .weekly b{color:var(--accent)}
@@ -41,6 +44,11 @@ ul.list a{font-weight:700;text-decoration:none;color:var(--fg)}em{color:var(--mu
 .script summary{font-weight:700;cursor:pointer}.script p{font-size:.95rem}
 .note{font-size:.8rem;color:var(--muted)}footer{padding:30px 16px 50px;color:var(--muted);font-size:.8rem}
 """
+
+
+def wrap_tables(h: str) -> str:
+    """Let wide tables scroll sideways on phones instead of breaking the layout."""
+    return h.replace("<table>", '<div class="table"><table>').replace("</table>", "</table></div>")
 
 
 def parse_post(path: Path) -> dict | None:
@@ -62,7 +70,7 @@ def parse_post(path: Path) -> dict | None:
         "date": meta.get("date", path.stem),
         "tags": [t.strip() for t in meta.get("tags", "").split(",") if t.strip()],
         "youtube": youtube_id(meta.get("youtube", "")),
-        "html": markdown.markdown(body),
+        "html": wrap_tables(markdown.markdown(body, extensions=["tables"])),
         "text": re.sub(r"\s+", " ", re.sub(r"[#*\[\]()]", "", body)).strip(),
     }
 
