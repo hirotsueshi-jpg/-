@@ -91,6 +91,13 @@ def parse_list_page(page: str, src: dict, now: datetime):
             continue
         before = page[max(last_end, m.start() - src.get("date_window", 600)): m.start()]
         dates = list(DATE_RE.finditer(re.sub(r"<[^>]+>", " ", before)))
+        # Some sites write the date inside the link text ("2026/11/25 ＪＡＭ第28回…"): use it and drop it from the title.
+        lead = re.match(r"\s*(" + DATE_RE.pattern + r")\s*", title)
+        if lead:
+            dates = [DATE_RE.match(lead.group(1))]
+            title = title[lead.end():].strip()
+            if len(title) < 8:
+                continue
         published = None
         if dates:
             d = dates[-1]

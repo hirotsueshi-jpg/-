@@ -110,7 +110,7 @@
       "name": "JAM（公式）",
       "url": "https://www.jam-union.or.jp/",
       "base": "https://www.jam-union.or.jp/",
-      "link_pattern": "^(?!#|mailto:|tel:|javascript:)",
+      "link_pattern": "simple_post|flexible_post|wp-content/uploads",
       "require_date": true,
       "date_window": 250,
       "max_items": 6
@@ -128,8 +128,8 @@
       "name": "自動車総連（公式）",
       "url": "https://www.jaw.or.jp/",
       "base": "https://www.jaw.or.jp/",
-      "link_pattern": "^(?!#|mailto:|tel:|javascript:)",
-      "require_date": true,
+      "link_pattern": "wp-content/uploads/20\\d\\d/",
+      "require_date": false,
       "date_window": 250,
       "max_items": 6
     }
