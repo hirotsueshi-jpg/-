@@ -1,0 +1,252 @@
+"""Test version of the Shorts video with a talking newscaster character.
+
+Layout (1080x1920): slide card on top, subtitles in the middle, and the
+character at the bottom. Her mouth follows the narration: VOICEVOX's
+audio_query gives every mora's vowel and length, so the mouth shape
+(a/i/u/e/o/closed) is switched in sync with the voice. She blinks now and then.
+
+This is a trial: it writes build/video/test-avatar-<date>.mp4 and touches
+nothing else (no data/videos, no upload).
+
+  python scripts/avatar_video.py --post 2026-12-02          # needs ANTHROPIC_API_KEY + VOICEVOX
+  python scripts/avatar_video.py --post 2026-12-02 --mock   # no API / no TTS (silent, guessed mouth)
+"""
+
+import json
+import os
+import random
+import subprocess
+import sys
+import urllib.parse
+import urllib.request
+import wave
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+sys.path.insert(0, os.path.dirname(__file__))
+import make_video as mv  # noqa: E402
+
+W, H = 1080, 1920
+FPS = 30
+AV = mv.VCFG.get("avatar", {})
+SPRITES = mv.ROOT / "assets" / "avatar"
+SPRITE_W = 640  # on-screen width of the character
+AVATAR_TOP = 1090
+
+
+# ---------- voice with timing ----------
+
+def speaker_id(name: str, style: str) -> int:
+    with urllib.request.urlopen(f"{mv.VOICEVOX}/speakers", timeout=30) as r:
+        speakers = json.load(r)
+    for sp in speakers:
+        if sp["name"] == name:
+            for st in sp["styles"]:
+                if st["name"] == style:
+                    return st["id"]
+            return sp["styles"][0]["id"]
+    print(f"warn: speaker {name!r} not found; using {speakers[0]['name']}", file=sys.stderr)
+    return speakers[0]["styles"][0]["id"]
+
+
+def tts_with_mouth(text: str, speaker: int) -> tuple[bytes, list[tuple[float, float, str]]]:
+    """Synthesize `text` and return (pcm, [(start, end, mouth)]) with times in seconds."""
+    q = urllib.parse.urlencode({"text": text, "speaker": speaker})
+    req = urllib.request.Request(f"{mv.VOICEVOX}/audio_query?{q}", method="POST")
+    with urllib.request.urlopen(req, timeout=120) as r:
+        query = json.load(r)
+    query["speedScale"] = AV.get("speed", mv.VCFG.get("speed", 1.1))
+    query["outputSamplingRate"] = mv.RATE
+    query["outputStereo"] = False
+    req = urllib.request.Request(
+        f"{mv.VOICEVOX}/synthesis?speaker={speaker}", data=json.dumps(query).encode(),
+        headers={"Content-Type": "application/json"}, method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=300) as r:
+        audio = mv.pcm(r.read())
+    return audio, mouth_timeline(query)
+
+
+def mouth_timeline(query: dict) -> list[tuple[float, float, str]]:
+    """Mouth shape per mora from VOICEVOX's audio_query (lengths are before speedScale)."""
+    speed = query.get("speedScale", 1.0) or 1.0
+    t = query.get("prePhonemeLength", 0.1) / speed
+    marks = []
+    for phrase in query["accent_phrases"]:
+        for mora in phrase["moras"]:
+            c = (mora.get("consonant_length") or 0) / speed
+            v = (mora.get("vowel_length") or 0) / speed
+            vowel = (mora.get("vowel") or "").lower()  # voiceless vowels come in upper case
+            shape = vowel if vowel in ("a", "i", "u", "e", "o") else "n"  # N (ん), cl (っ) -> closed
+            if mora.get("consonant") in ("m", "b", "p"):  # the lips close for m/b/p
+                marks.append((t, t + c, "n"))
+                marks.append((t + c, t + c + v, shape))
+            else:
+                marks.append((t, t + c + v, shape))
+            t += c + v
+        pause = phrase.get("pause_mora")
+        if pause:
+            t += (pause.get("vowel_length") or 0) / speed
+    return marks
+
+
+def guessed_mouth(text: str, dur: float) -> list[tuple[float, float, str]]:
+    """For --mock: no timing info, so open and close the mouth at a natural pace."""
+    rnd = random.Random(text)
+    n = max(1, len(text))
+    step = dur / n
+    return [(i * step, (i + 1) * step, "n" if ch in "、。！？" else rnd.choice("aiueo")) for i, ch in enumerate(text)]
+
+
+# ---------- drawing ----------
+
+def load_sprites() -> dict[tuple[str, str], Image.Image]:
+    out = {}
+    for f in SPRITES.glob("*.png"):
+        eyes, mouth = f.stem.split("_")
+        im = Image.open(f).convert("RGBA")
+        out[(eyes, mouth)] = im.resize((SPRITE_W, round(im.height * SPRITE_W / im.width)), Image.LANCZOS)
+    return out
+
+
+def base_frame(slide: dict, date: str, index: int, total: int, caption: str) -> Image.Image:
+    img = Image.new("RGB", (W, H), mv.BG)
+    d = ImageDraw.Draw(img)
+    f = mv.font
+    d.rectangle([0, 0, W, 16], fill=mv.ACCENT)
+    d.text((mv.M, 60), mv.CONFIG["site_title"], font=f(34), fill=mv.MUTED)
+    d.text((W - 140, 60), date.replace("-", "."), font=f(32), fill=mv.MUTED, anchor="ra")
+
+    # slide card
+    top, bottom = 150, 900
+    d.rounded_rectangle([50, top, W - 50, bottom], radius=36, fill=mv.CARD)
+    kind = slide["kind"]
+    if kind == "opening":
+        d.text((W // 2, top + 50), "今日の労働ニュース", font=f(50), fill=mv.ACCENT, anchor="mt")
+        hook = slide["heading"] if slide["heading"] != "今日のトピック" else ""
+        y = top + 140
+        if hook:
+            y = mv.centered(d, mv.wrap(d, hook, f(104), W - 180)[:2], f(104), y, 130, mv.FG) + 30
+        for n, t in enumerate(slide["points"][:3], 1):
+            d.text((110, y), f"{n}", font=f(54), fill=mv.ACCENT)
+            d.text((180, y), mv.wrap(d, t, f(54), W - 280)[0], font=f(54), fill=mv.FG)
+            y += 82
+    elif kind == "ending":
+        d.text((W // 2, top + 220), slide["heading"], font=f(88), fill=mv.FG, anchor="mt")
+        sub = (mv.VCFG.get("ending") or {}).get("sub", "")
+        d.text((W // 2, top + 360), sub, font=f(52), fill=mv.ACCENT, anchor="mt")
+        credit = AV.get("credit", "")
+        if credit:
+            d.text((W // 2, bottom - 70), credit, font=f(32), fill=mv.MUTED, anchor="mt")
+    else:
+        label = slide["label"] or "ニュース"
+        lf = f(42)
+        lw = d.textlength(label, font=lf)
+        d.rounded_rectangle([100, top + 50, 100 + lw + 60, top + 126], radius=38, fill=mv.ACCENT)
+        d.text((130, top + 88), label, font=lf, fill=(255, 255, 255), anchor="lm")
+        d.text((W - 110, top + 88), f"{index}/{total}", font=f(40), fill=mv.MUTED, anchor="rm")
+        y = top + 170
+        for line in mv.wrap(d, slide["heading"], f(76), W - 220)[:3]:
+            d.text((100, y), line, font=f(76), fill=mv.FG)
+            y += 100
+        y += 20
+        for p in slide["points"][:2]:
+            d.ellipse([104, y + 22, 126, y + 44], fill=mv.ACCENT)
+            for line in mv.wrap(d, p, f(52), W - 290)[:2]:
+                d.text((150, y), line, font=f(52), fill=mv.FG)
+                y += 70
+            y += 16
+
+    # subtitles
+    if caption:
+        cf = f(50)
+        lines = mv.wrap(d, caption, cf, W - 200)[:2]
+        ct = 930
+        d.rounded_rectangle([60, ct, W - 60, ct + 36 + len(lines) * 66], radius=24, fill=(0, 0, 0))
+        mv.centered(d, lines, cf, ct + 18, 66, (255, 235, 120))
+    return img
+
+
+# ---------- main ----------
+
+def main() -> None:
+    use_mock = "--mock" in sys.argv
+    date = sys.argv[sys.argv.index("--post") + 1]
+    post = mv.read_post(mv.POSTS / f"{date}.md")
+    post["slug"] = date
+    script = mv.with_fixed_ending(mv.mock_script(post) if use_mock else mv.write_script(post), "shorts_narration")
+    speaker = None if use_mock else speaker_id(AV.get("speaker", "四国めたん"), AV.get("style", "ノーマル"))
+
+    # 1) audio + timeline of (start, end, slide index, sentence, mouth marks)
+    audio, timeline, t = b"", [], 0.0
+    news_total = sum(1 for s in script["slides"] if s["kind"] == "news")
+    n = 0
+    for si, slide in enumerate(script["slides"]):
+        if slide["kind"] == "news":
+            n += 1
+        sents = mv.sentences(slide["narration"]) or [""]
+        for j, sent in enumerate(sents):
+            if use_mock:
+                clip = mv.silence(len(sent) / 6.5)
+                marks = guessed_mouth(sent, len(clip) / 2 / mv.RATE)
+            else:
+                clip, marks = tts_with_mouth(sent, speaker) if sent else (b"", [])
+            lead = 0.3 if j == 0 else 0.0
+            tail = 0.5 if j == len(sents) - 1 else 0.25
+            dur = len(clip) / 2 / mv.RATE
+            start = t + lead
+            timeline.append({"start": t, "end": t + lead + dur + tail, "slide": si, "n": n, "sent": sent,
+                             "marks": [(start + a, start + b, m) for a, b, m in marks]})
+            audio += mv.silence(lead) + clip + mv.silence(tail)
+            t += lead + dur + tail
+
+    mv.OUT.mkdir(parents=True, exist_ok=True)
+    wav = mv.OUT / f"test-avatar-{date}.wav"
+    with wave.open(str(wav), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(mv.RATE)
+        w.writeframes(audio)
+
+    # 2) frames, piped straight into ffmpeg
+    sprites = load_sprites()
+    sx = (W - SPRITE_W) // 2
+    rnd = random.Random(1)
+    blinks, b = [], 1.5
+    while b < t:  # blink every 2.5-5 s for 0.12 s
+        blinks.append((b, b + 0.12))
+        b += rnd.uniform(2.5, 5.0)
+
+    mp4 = mv.OUT / f"test-avatar-{date}.mp4"
+    ff = subprocess.Popen(
+        ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
+         "-i", "-", "-i", str(wav), "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p",
+         "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-shortest", "-movflags", "+faststart", str(mp4)],
+        stdin=subprocess.PIPE,
+    )
+    cache: dict[int, Image.Image] = {}
+    seg = 0
+    for fi in range(int(t * FPS) + 1):
+        now = fi / FPS
+        while seg < len(timeline) - 1 and now >= timeline[seg]["end"]:
+            seg += 1
+        cur = timeline[seg]
+        if seg not in cache:
+            cache.clear()
+            cache[seg] = base_frame(script["slides"][cur["slide"]], date, cur["n"], news_total, cur["sent"])
+        mouth = next((m for a, e, m in cur["marks"] if a <= now < e), "n")
+        eyes = "closed" if any(a <= now < e for a, e in blinks) else "open"
+        frame = cache[seg].copy()
+        sp = sprites[(eyes, mouth)]
+        frame.paste(sp, (sx, AVATAR_TOP), sp)
+        ff.stdin.write(frame.tobytes())
+    ff.stdin.close()
+    if ff.wait() != 0:
+        raise SystemExit("ffmpeg failed")
+    wav.unlink()
+    print(f"made {mp4.relative_to(mv.ROOT)}: {t:.0f} sec, {len(timeline)} sentences")
+
+
+if __name__ == "__main__":
+    main()
