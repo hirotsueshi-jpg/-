@@ -36,8 +36,8 @@ SPRITES = mv.ROOT / "assets" / "avatar"
 CAPTION_BOTTOM = 1038
 BG, CARD = mv.BG, mv.CARD
 LEVELS = 5
-SCALE = 0.62  # on-screen size of the caster (1.0 = the 3x sprites as built)
-PAD = 34      # white margin around the caster inside the frame (same on all sides)
+SCALE = 0.75  # on-screen size of the caster (1.0 = the 3x sprites as built)
+PAD = 30      # white margin above and below the caster; the white band spans the full width
 
 
 # ---------- voice with timing ----------
@@ -113,16 +113,9 @@ def load_sprites() -> dict[tuple[str, str], Image.Image]:
         eyes, mouth = f.stem.split("_", 1)
         im = Image.open(f).convert("RGB")
         im = im.resize((round(im.width * SCALE), round(im.height * SCALE)), Image.LANCZOS)
-        framed = Image.new("RGB", (im.width + 2 * PAD, im.height + 2 * PAD), (255, 255, 255))
-        framed.paste(im, (PAD, PAD))
-        out[(eyes, mouth)] = framed
-    w, h = next(iter(out.values())).size
-    corners = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(corners).rounded_rectangle((0, 0, w - 1, h - 1), radius=32, fill=255)
-    for k, im in out.items():
-        im = im.convert("RGBA")
-        im.putalpha(corners)
-        out[k] = im
+        band = Image.new("RGB", (W, im.height + 2 * PAD), (255, 255, 255))  # white from edge to edge
+        band.paste(im, ((W - im.width) // 2, PAD))
+        out[(eyes, mouth)] = band.convert("RGBA")
     return out
 
 
