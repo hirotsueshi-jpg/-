@@ -57,9 +57,10 @@
     "avatar": {
       "speaker": "四国めたん",
       "style": "ノーマル",
-      "speed": 1.1,
+      "speed": 1.2,
       "credit": "VOICEVOX:四国めたん"
-    }
+    },
+    "format": "avatar"
   },
   "youtube_channel_url": "",
   "official_sources": [

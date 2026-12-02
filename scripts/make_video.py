@@ -373,8 +373,52 @@ def make(post: dict, use_mock: bool) -> None:
     script = with_fixed_ending(mock_script(post) if use_mock else write_script(post), "shorts_narration")
     work = OUT / slug
     work.mkdir(parents=True, exist_ok=True)
-    speaker = None if use_mock else voicevox_speaker()
+    mp4 = OUT / f"{slug}.mp4"
+    avatar = VCFG.get("format") == "avatar"  # "avatar" = talking caster, anything else = slides only
+    if avatar:  # the caster talks next to the slides (scripts/avatar_video.py)
+        import avatar_video
 
+        t, captions = avatar_video.render(script, post["date"], mp4, use_mock)
+    else:
+        t, captions = make_slides_video(post, script, work, mp4, use_mock)
+    if t > 60:
+        print(f"warn: video is {t:.0f} sec; YouTube Shorts work best under 60 sec", file=sys.stderr)
+
+    (OUT / f"{slug}.srt").write_text(
+        "\n".join(f"{k}\n{srt_time(a)} --> {srt_time(b)}\n{s}\n" for k, (a, b, s) in enumerate(captions, 1)),
+        encoding="utf-8",
+    )
+
+    url = f"{CONFIG['base_url'].rstrip('/')}/{slug}.html"
+    credit = (VCFG.get("avatar") or {}).get("credit", "") if avatar else VCFG.get("credit", "")
+    description = f"{script['youtube_summary']}\n\n▼記事と出典はこちら\n{url}\n\n{CONFIG['site_description']}\n"
+    if credit:
+        description += f"\n音声: {credit}\n"
+    (OUT / f"{slug}-youtube.md").write_text(
+        f"## タイトル\n```\n{script['youtube_title']}\n```\n\n## 説明\n```\n{description}```\n\n"
+        f"## タグ\n```\n{', '.join(script['youtube_tags'])}\n```\n",
+        encoding="utf-8",
+    )
+
+    narration = "".join(s["narration"] for s in script["slides"])
+    VIDEO_DATA.mkdir(parents=True, exist_ok=True)
+    (VIDEO_DATA / f"{slug}.json").write_text(json.dumps({
+        "youtube_title": script["youtube_title"],
+        "youtube_description": description,
+        "youtube_tags": script["youtube_tags"],
+        "duration_sec": round(t),
+        "slides": [{"heading": s["heading"], "narration": s["narration"]} for s in script["slides"]],
+    }, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    with open(OUT / "made.txt", "a") as f:
+        f.write(slug + "\n")
+    print(f"made {mp4.relative_to(ROOT)}: {round(t)} sec, {len(narration)} chars, {len(script['slides'])} slides"
+          f"{' (caster)' if avatar else ''}")
+
+
+def make_slides_video(post: dict, script: dict, work: Path, mp4: Path, use_mock: bool):
+    """The slide-only Shorts (no caster). Returns (seconds, captions)."""
+    speaker = None if use_mock else voicevox_speaker()
     news_total = sum(1 for s in script["slides"] if s["kind"] == "news")
     segments, captions, t, n, k = [], [], 0.0, 0, 0
     for slide in script["slides"]:
@@ -409,43 +453,10 @@ def make(post: dict, use_mock: bool) -> None:
             )
             segments.append(seg)
             k += 1
-    if t > 60:
-        print(f"warn: video is {t:.0f} sec; YouTube Shorts work best under 60 sec", file=sys.stderr)
-
     (work / "list.txt").write_text("".join(f"file '{s.name}'\n" for s in segments))
-    mp4 = OUT / f"{slug}.mp4"
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", str(work / "list.txt"),
                     "-c", "copy", "-movflags", "+faststart", str(mp4)], check=True)
-
-    (OUT / f"{slug}.srt").write_text(
-        "\n".join(f"{k}\n{srt_time(a)} --> {srt_time(b)}\n{s}\n" for k, (a, b, s) in enumerate(captions, 1)),
-        encoding="utf-8",
-    )
-
-    url = f"{CONFIG['base_url'].rstrip('/')}/{slug}.html"
-    credit = VCFG.get("credit", "")
-    description = f"{script['youtube_summary']}\n\n▼記事と出典はこちら\n{url}\n\n{CONFIG['site_description']}\n"
-    if credit:
-        description += f"\n音声: {credit}\n"
-    (OUT / f"{slug}-youtube.md").write_text(
-        f"## タイトル\n```\n{script['youtube_title']}\n```\n\n## 説明\n```\n{description}```\n\n"
-        f"## タグ\n```\n{', '.join(script['youtube_tags'])}\n```\n",
-        encoding="utf-8",
-    )
-
-    narration = "".join(s["narration"] for s in script["slides"])
-    VIDEO_DATA.mkdir(parents=True, exist_ok=True)
-    (VIDEO_DATA / f"{slug}.json").write_text(json.dumps({
-        "youtube_title": script["youtube_title"],
-        "youtube_description": description,
-        "youtube_tags": script["youtube_tags"],
-        "duration_sec": round(t),
-        "slides": [{"heading": s["heading"], "narration": s["narration"]} for s in script["slides"]],
-    }, ensure_ascii=False, indent=2), encoding="utf-8")
-
-    with open(OUT / "made.txt", "a") as f:
-        f.write(slug + "\n")
-    print(f"made {mp4.relative_to(ROOT)}: {round(t)} sec, {len(narration)} chars, {len(script['slides'])} slides")
+    return t, captions
 
 
 def main() -> None:
