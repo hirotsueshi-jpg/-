@@ -31,9 +31,10 @@ W, H = 1080, 1920
 FPS = 30
 AV = mv.VCFG.get("avatar", {})
 SPRITES = mv.ROOT / "assets" / "avatar"
-AVATAR_TOP = 1050  # the character sits in a white "monitor" frame at the bottom
+AVATAR_TOP = 1110  # the character sits in a white "monitor" frame at the bottom
 BG, CARD = mv.BG, mv.CARD
 LEVELS = 5
+SCALE = 0.8  # on-screen size of the caster (1.0 = the 3x sprites as built)
 
 
 # ---------- voice with timing ----------
@@ -107,7 +108,8 @@ def load_sprites() -> dict[tuple[str, str], Image.Image]:
     out = {}
     for f in SPRITES.glob("*_*.png"):
         eyes, mouth = f.stem.split("_", 1)
-        out[(eyes, mouth)] = Image.open(f).convert("RGB")
+        im = Image.open(f).convert("RGB")
+        out[(eyes, mouth)] = im.resize((round(im.width * SCALE), round(im.height * SCALE)), Image.LANCZOS)
     w, h = next(iter(out.values())).size
     corners = Image.new("L", (w, h), 0)
     ImageDraw.Draw(corners).rounded_rectangle((0, 0, w - 1, h + 60), radius=36, fill=255)
@@ -119,9 +121,15 @@ def load_sprites() -> dict[tuple[str, str], Image.Image]:
 
 
 def frame_mouths(timeline, audio: bytes, total: float, use_mock: bool) -> list[str]:
-    """Mouth sprite for every frame: the vowel picks the shape, the loudness picks how wide
-    (1-5), and the opening changes by at most 2 levels per frame (2-3 frames to open/close)."""
+    """Mouth sprite for every frame. Calm on purpose (not "paku-paku"):
+    - the vowel picks the shape, but a shape is held for at least HOLD frames
+    - the loudness picks how wide (1-MAX_LEVEL), changing by 1 level per frame
+    - short gaps inside a sentence do not close the mouth"""
     import numpy as np
+
+    HOLD = 4       # frames a mouth shape stays before it may change (~0.13 s)
+    MAX_LEVEL = 4  # leave out the widest drawing
+    GAP = 4        # silence shorter than this many frames keeps the mouth slightly open
 
     pcm = np.frombuffer(audio, dtype=np.int16).astype(np.float32)
     per = mv.RATE // FPS
@@ -129,19 +137,40 @@ def frame_mouths(timeline, audio: bytes, total: float, use_mock: bool) -> list[s
     rms = np.array([np.sqrt(np.mean(pcm[i * per:(i + 1) * per] ** 2)) if (i + 1) * per <= len(pcm) else 0.0
                     for i in range(n)])
     loud = np.percentile(rms[rms > 0], 90) if (rms > 0).any() else 1.0
-    out, level, vowel = [], 0, "a"
-    seg = 0
+
+    # raw vowel per frame ("" = silence / ん)
+    raw, seg = [], 0
     for fi in range(n):
         now = fi / FPS
         while seg < len(timeline) - 1 and now >= timeline[seg]["end"]:
             seg += 1
         v = next((m for a, e, m in timeline[seg]["marks"] if a <= now < e), "n")
-        if v in "aiueo" and v != "n":
-            vowel = v
-            target = 3 if use_mock else int(np.clip(np.ceil(rms[fi] / loud * LEVELS), 2, LEVELS))
+        raw.append(v if v in ("a", "i", "u", "e", "o") else "")
+    # fill short gaps so the mouth does not snap shut between syllables
+    i = 0
+    while i < n:
+        if raw[i] == "":
+            j = i
+            while j < n and raw[j] == "":
+                j += 1
+            if 0 < i and j < n and j - i < GAP:
+                for k in range(i, j):
+                    raw[k] = raw[i - 1]
+            i = j
         else:
-            target = 0  # silence or ん: close the mouth
-        level += int(np.clip(target - level, -2, 2))
+            i += 1
+
+    out, level, vowel, held = [], 0, "a", HOLD
+    for fi in range(n):
+        v = raw[fi]
+        if v and v != vowel and held >= HOLD:
+            vowel, held = v, 0
+        held += 1
+        if v:
+            target = 2 if use_mock else int(np.clip(np.ceil(rms[fi] / loud * MAX_LEVEL), 1, MAX_LEVEL))
+        else:
+            target = 0
+        level += int(np.clip(target - level, -1, 1))
         out.append("closed" if level <= 0 else f"{vowel}{level}")
     return out
 
