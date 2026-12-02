@@ -1,7 +1,8 @@
 """Turn collected headlines into a draft digest post using Claude.
 
-Reads build/candidates.json, writes posts/YYYY-MM-DD.md (draft: true).
-The draft is reviewed by a human (you) in a pull request before publishing.
+Reads build/candidates.json, writes posts/YYYY-MM-DD.md.
+The post comes as a pull request: reviewing and merging it is what publishes it
+(the file is already marked draft: false, so there is nothing to flip by hand).
 
 Usage:
   python scripts/summarize.py           # calls the Claude API (needs ANTHROPIC_API_KEY)
@@ -153,10 +154,10 @@ def render(digest: dict, candidates: list[dict], date: str) -> str:
         f"title: {digest['title']}",
         f"date: {date}",
         f"tags: {', '.join(digest['tags'])}",
-        "draft: true",
+        "draft: false",
         "---",
         "",
-        "<!-- 公開前チェック: 内容を確認・修正したら上の draft: true を draft: false に変えてください。",
+        "<!-- このプルリクエストをマージすると、そのまま公開されます。直したいところは、マージする前に直してください。",
         "     「解説」はAIの下書きです。あなたの言葉で加筆すると記事の価値が上がります。 -->",
         "",
         digest["lead"],
@@ -188,8 +189,7 @@ def write_pr_body(digest: dict, date: str) -> None:
 ## 公開の手順
 1. 「Files changed」で内容を確認する
 2. 直したいときは、ファイルの「…」メニューから「Edit file」で直す
-3. 公開してよければ `draft: true` を `draft: false` に変えて保存する
-4. 「Merge pull request」を押すと、数分でサイトに公開されます
+3. 「Merge pull request」を押すと、数分でサイトに公開され、ショート動画も YouTube に投稿されます
 
 ## X用の紹介文（案・{n}字）
 公開してから投稿してください。**自分の言葉に直してから**投稿すると、Xの「オリジナル投稿」として扱われやすくなります。
