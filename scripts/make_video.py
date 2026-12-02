@@ -210,6 +210,14 @@ def wrap(draw: ImageDraw.ImageDraw, text: str, f, width: int) -> list[str]:
             cur += tok
     if cur:
         lines.append(cur)
+    # don't leave a lonely 1-2 characters (like "く？") on the last line: move a little down
+    if len(lines) > 1 and len(re.sub(r"[、。！？!?）」』]", "", lines[-1])) <= 2:
+        prev = lines[-2]
+        k = 2
+        while k < len(prev) - 1 and re.match(r"[0-9０-９A-Za-zァ-ヶー.,%％円]", prev[-k]):
+            k += 1  # don't cut a number or katakana word in half
+        if draw.textlength(prev[-k:] + lines[-1], font=f) <= width:
+            lines[-2], lines[-1] = prev[:-k], prev[-k:] + lines[-1]
     return lines
 
 
