@@ -75,6 +75,27 @@ def closed_eyes(img: Image.Image, boxes, blinks) -> Image.Image:
     return Image.fromarray(out.clip(0, 255).astype(np.uint8))
 
 
+def complete_right_shoulder(img: Image.Image, center_x: int, blend: int = 36) -> Image.Image:
+    """Portrait 1 overlaps portrait 2 on the sheet, so its right shoulder is cut by a straight line.
+    Widen the picture to be symmetric about her centre line and fill the missing strip with
+    the mirror image of her left side, cross-fading over `blend` pixels so no seam shows."""
+    a = arr(img)
+    h, w = a.shape[:2]
+    new_w = 2 * center_x
+    if new_w <= w:
+        return img
+    out = np.zeros((h, new_w, 3), dtype=np.float32)
+    out[:, :w] = a
+    for x in range(w - blend, new_w):
+        mirror = a[:, new_w - 1 - x]
+        if x < w:
+            t = (x - (w - blend)) / blend
+            out[:, x] = (1 - t) * a[:, x] + t * mirror
+        else:
+            out[:, x] = mirror
+    return Image.fromarray(out.clip(0, 255).astype(np.uint8))
+
+
 def align_cell(base: Image.Image, cell: Image.Image, mouth_center, scales, search=14):
     """Find (scale, x, y): where `cell` resized by `scale` sits on `base` (top-left), ignoring the mouth."""
     b = arr(base)
@@ -165,7 +186,7 @@ def main() -> None:
             if eyes == "closed":
                 img = closed_eyes(img, eye_boxes, blinks)
             img.paste(layer, (0, 0), ellipse_mask(img.size, mouth_box, 8))
-            img.crop(crop).save(OUT / f"{eyes}_{name}.png")
+            complete_right_shoulder(img.crop(crop), center_x=r["mouth_center"][0] * UP).save(OUT / f"{eyes}_{name}.png")
     (OUT / "sprites.json").write_text(json.dumps({"levels": 5, "background": "white"}), encoding="utf-8")
     print(f"wrote {2 * len(mouths)} sprites -> {OUT.relative_to(ROOT)}")
 

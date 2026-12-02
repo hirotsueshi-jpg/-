@@ -31,10 +31,13 @@ W, H = 1080, 1920
 FPS = 30
 AV = mv.VCFG.get("avatar", {})
 SPRITES = mv.ROOT / "assets" / "avatar"
-AVATAR_TOP = 1110  # the character sits in a white "monitor" frame at the bottom
+# The caster sits in a white frame with the same margin on every side, centred in the space
+# between the subtitles (they end at y=1038 at most) and the bottom of the screen.
+CAPTION_BOTTOM = 1038
 BG, CARD = mv.BG, mv.CARD
 LEVELS = 5
-SCALE = 0.8  # on-screen size of the caster (1.0 = the 3x sprites as built)
+SCALE = 0.75  # on-screen size of the caster (1.0 = the 3x sprites as built)
+BAND_TOP = 1100  # the white band starts here and runs to the bottom of the screen, edge to edge
 
 
 # ---------- voice with timing ----------
@@ -109,14 +112,13 @@ def load_sprites() -> dict[tuple[str, str], Image.Image]:
     for f in SPRITES.glob("*_*.png"):
         eyes, mouth = f.stem.split("_", 1)
         im = Image.open(f).convert("RGB")
-        out[(eyes, mouth)] = im.resize((round(im.width * SCALE), round(im.height * SCALE)), Image.LANCZOS)
-    w, h = next(iter(out.values())).size
-    corners = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(corners).rounded_rectangle((0, 0, w - 1, h + 60), radius=36, fill=255)
-    for k, im in out.items():
-        im = im.convert("RGBA")
-        im.putalpha(corners)
-        out[k] = im
+        im = im.resize((round(im.width * SCALE), round(im.height * SCALE)), Image.LANCZOS)
+        # white from edge to edge and down to the bottom; the caster stands on the bottom edge
+        # (no margin below her, so she does not look cut off)
+        paper = im.getpixel((2, 2))  # the picture's own white, so its edges don't show
+        band = Image.new("RGB", (W, H - BAND_TOP), paper)
+        band.paste(im, ((W - im.width) // 2, band.height - im.height))
+        out[(eyes, mouth)] = band.convert("RGBA")
     return out
 
 
@@ -276,6 +278,8 @@ def render(script: dict, date: str, mp4: Path, use_mock: bool) -> tuple[float, l
     sprites = load_sprites()
     sw = next(iter(sprites.values())).width
     sx = (W - sw) // 2
+    sh = next(iter(sprites.values())).height
+    sy = BAND_TOP
     mouths = frame_mouths(timeline, audio, t, use_mock)
     rnd = random.Random(1)
     blinks, b = [], 1.5
@@ -302,7 +306,7 @@ def render(script: dict, date: str, mp4: Path, use_mock: bool) -> tuple[float, l
         eyes = "closed" if any(a <= now < e for a, e in blinks) else "open"
         frame = cache[seg].copy()
         sp = sprites[(eyes, mouths[fi])]
-        frame.paste(sp, (sx, AVATAR_TOP), sp)
+        frame.paste(sp, (sx, sy), sp)
         ff.stdin.write(frame.tobytes())
     ff.stdin.close()
     if ff.wait() != 0:
