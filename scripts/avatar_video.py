@@ -31,13 +31,9 @@ W, H = 1080, 1920
 FPS = 30
 AV = mv.VCFG.get("avatar", {})
 SPRITES = mv.ROOT / "assets" / "avatar"
-SPRITE_W = 700  # on-screen width of the character
-AVATAR_TOP = 1080
-
-# Match the video background to the character picture's own background (assets/avatar/bg.json).
-_bg = SPRITES / "bg.json"
-BG = tuple(json.loads(_bg.read_text())["bg"]) if _bg.exists() else mv.BG
-CARD = tuple(min(255, c + d) for c, d in zip(BG, (16, 18, 28)))
+AVATAR_TOP = 1050  # the character sits in a white "monitor" frame at the bottom
+BG, CARD = mv.BG, mv.CARD
+LEVELS = 5
 
 
 # ---------- voice with timing ----------
@@ -107,11 +103,46 @@ def guessed_mouth(text: str, dur: float) -> list[tuple[float, float, str]]:
 # ---------- drawing ----------
 
 def load_sprites() -> dict[tuple[str, str], Image.Image]:
+    """{(eyes, mouth): image}; mouth is "closed" or vowel+level, e.g. "a3"."""
     out = {}
-    for f in SPRITES.glob("*.png"):
-        eyes, mouth = f.stem.split("_")
-        im = Image.open(f).convert("RGBA")
-        out[(eyes, mouth)] = im.resize((SPRITE_W, round(im.height * SPRITE_W / im.width)), Image.LANCZOS)
+    for f in SPRITES.glob("*_*.png"):
+        eyes, mouth = f.stem.split("_", 1)
+        out[(eyes, mouth)] = Image.open(f).convert("RGB")
+    w, h = next(iter(out.values())).size
+    corners = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(corners).rounded_rectangle((0, 0, w - 1, h + 60), radius=36, fill=255)
+    for k, im in out.items():
+        im = im.convert("RGBA")
+        im.putalpha(corners)
+        out[k] = im
+    return out
+
+
+def frame_mouths(timeline, audio: bytes, total: float, use_mock: bool) -> list[str]:
+    """Mouth sprite for every frame: the vowel picks the shape, the loudness picks how wide
+    (1-5), and the opening changes by at most 2 levels per frame (2-3 frames to open/close)."""
+    import numpy as np
+
+    pcm = np.frombuffer(audio, dtype=np.int16).astype(np.float32)
+    per = mv.RATE // FPS
+    n = int(total * FPS) + 1
+    rms = np.array([np.sqrt(np.mean(pcm[i * per:(i + 1) * per] ** 2)) if (i + 1) * per <= len(pcm) else 0.0
+                    for i in range(n)])
+    loud = np.percentile(rms[rms > 0], 90) if (rms > 0).any() else 1.0
+    out, level, vowel = [], 0, "a"
+    seg = 0
+    for fi in range(n):
+        now = fi / FPS
+        while seg < len(timeline) - 1 and now >= timeline[seg]["end"]:
+            seg += 1
+        v = next((m for a, e, m in timeline[seg]["marks"] if a <= now < e), "n")
+        if v in "aiueo" and v != "n":
+            vowel = v
+            target = 3 if use_mock else int(np.clip(np.ceil(rms[fi] / loud * LEVELS), 2, LEVELS))
+        else:
+            target = 0  # silence or ん: close the mouth
+        level += int(np.clip(target - level, -2, 2))
+        out.append("closed" if level <= 0 else f"{vowel}{level}")
     return out
 
 
@@ -124,7 +155,7 @@ def base_frame(slide: dict, date: str, index: int, total: int, caption: str) -> 
     d.text((W - 140, 60), date.replace("-", "."), font=f(32), fill=mv.MUTED, anchor="ra")
 
     # slide card
-    top, bottom = 150, 900
+    top, bottom = 140, 850
     d.rounded_rectangle([50, top, W - 50, bottom], radius=36, fill=CARD)
     kind = slide["kind"]
     if kind == "opening":
@@ -167,7 +198,7 @@ def base_frame(slide: dict, date: str, index: int, total: int, caption: str) -> 
     if caption:
         cf = f(50)
         lines = mv.wrap(d, caption, cf, W - 200)[:2]
-        ct = 930
+        ct = 870
         d.rounded_rectangle([60, ct, W - 60, ct + 36 + len(lines) * 66], radius=24, fill=(0, 0, 0))
         mv.centered(d, lines, cf, ct + 18, 66, (255, 235, 120))
     return img
@@ -216,7 +247,9 @@ def main() -> None:
 
     # 2) frames, piped straight into ffmpeg
     sprites = load_sprites()
-    sx = (W - SPRITE_W) // 2
+    sw = next(iter(sprites.values())).width
+    sx = (W - sw) // 2
+    mouths = frame_mouths(timeline, audio, t, use_mock)
     rnd = random.Random(1)
     blinks, b = [], 1.5
     while b < t:  # blink every 2.5-5 s for 0.12 s
@@ -240,7 +273,7 @@ def main() -> None:
         if seg not in cache:
             cache.clear()
             cache[seg] = base_frame(script["slides"][cur["slide"]], date, cur["n"], news_total, cur["sent"])
-        mouth = next((m for a, e, m in cur["marks"] if a <= now < e), "n")
+        mouth = mouths[fi]
         eyes = "closed" if any(a <= now < e for a, e in blinks) else "open"
         frame = cache[seg].copy()
         sp = sprites[(eyes, mouth)]
