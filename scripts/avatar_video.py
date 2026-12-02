@@ -5,8 +5,8 @@ character at the bottom. Her mouth follows the narration: VOICEVOX's
 audio_query gives every mora's vowel and length, so the mouth shape
 (a/i/u/e/o/closed) is switched in sync with the voice. She blinks now and then.
 
-This is a trial: it writes build/video/test-avatar-<date>.mp4 and touches
-nothing else (no data/videos, no upload).
+Used by make_video.py for the daily Shorts when config video.format is "avatar".
+Run on its own, it is a trial: it writes build/video/test-avatar-<date>.mp4 only.
 
   python scripts/avatar_video.py --post 2026-12-02          # needs ANTHROPIC_API_KEY + VOICEVOX
   python scripts/avatar_video.py --post 2026-12-02 --mock   # no API / no TTS (silent, guessed mouth)
@@ -235,16 +235,12 @@ def base_frame(slide: dict, date: str, index: int, total: int, caption: str) -> 
 
 # ---------- main ----------
 
-def main() -> None:
-    use_mock = "--mock" in sys.argv
-    date = sys.argv[sys.argv.index("--post") + 1]
-    post = mv.read_post(mv.POSTS / f"{date}.md")
-    post["slug"] = date
-    script = mv.with_fixed_ending(mv.mock_script(post) if use_mock else mv.write_script(post), "shorts_narration")
+def render(script: dict, date: str, mp4: Path, use_mock: bool) -> tuple[float, list[tuple[float, float, str]]]:
+    """Make the caster video for `script` into `mp4`. Returns (seconds, captions)."""
     speaker = None if use_mock else speaker_id(AV.get("speaker", "四国めたん"), AV.get("style", "ノーマル"))
 
     # 1) audio + timeline of (start, end, slide index, sentence, mouth marks)
-    audio, timeline, t = b"", [], 0.0
+    audio, timeline, captions, t = b"", [], [], 0.0
     news_total = sum(1 for s in script["slides"] if s["kind"] == "news")
     n = 0
     for si, slide in enumerate(script["slides"]):
@@ -261,13 +257,15 @@ def main() -> None:
             tail = 0.5 if j == len(sents) - 1 else 0.25
             dur = len(clip) / 2 / mv.RATE
             start = t + lead
+            if sent:
+                captions.append((start, start + dur, sent))
             timeline.append({"start": t, "end": t + lead + dur + tail, "slide": si, "n": n, "sent": sent,
                              "marks": [(start + a, start + b, m) for a, b, m in marks]})
             audio += mv.silence(lead) + clip + mv.silence(tail)
             t += lead + dur + tail
 
-    mv.OUT.mkdir(parents=True, exist_ok=True)
-    wav = mv.OUT / f"test-avatar-{date}.wav"
+    mp4.parent.mkdir(parents=True, exist_ok=True)
+    wav = mp4.with_suffix(".wav")
     with wave.open(str(wav), "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
@@ -285,7 +283,6 @@ def main() -> None:
         blinks.append((b, b + 0.12))
         b += rnd.uniform(2.5, 5.0)
 
-    mp4 = mv.OUT / f"test-avatar-{date}.mp4"
     ff = subprocess.Popen(
         ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
          "-i", "-", "-i", str(wav), "-c:v", "libx264", "-preset", "veryfast", "-crf", "22", "-pix_fmt", "yuv420p",
@@ -302,17 +299,28 @@ def main() -> None:
         if seg not in cache:
             cache.clear()
             cache[seg] = base_frame(script["slides"][cur["slide"]], date, cur["n"], news_total, cur["sent"])
-        mouth = mouths[fi]
         eyes = "closed" if any(a <= now < e for a, e in blinks) else "open"
         frame = cache[seg].copy()
-        sp = sprites[(eyes, mouth)]
+        sp = sprites[(eyes, mouths[fi])]
         frame.paste(sp, (sx, AVATAR_TOP), sp)
         ff.stdin.write(frame.tobytes())
     ff.stdin.close()
     if ff.wait() != 0:
         raise SystemExit("ffmpeg failed")
     wav.unlink()
-    print(f"made {mp4.relative_to(mv.ROOT)}: {t:.0f} sec, {len(timeline)} sentences")
+    return t, captions
+
+
+def main() -> None:
+    """Trial run: make build/video/test-avatar-<date>.mp4 for one post (nothing else is written)."""
+    use_mock = "--mock" in sys.argv
+    date = sys.argv[sys.argv.index("--post") + 1]
+    post = mv.read_post(mv.POSTS / f"{date}.md")
+    post["slug"] = date
+    script = mv.with_fixed_ending(mv.mock_script(post) if use_mock else mv.write_script(post), "shorts_narration")
+    mp4 = mv.OUT / f"test-avatar-{date}.mp4"
+    t, captions = render(script, post["date"], mp4, use_mock)
+    print(f"made {mp4.relative_to(mv.ROOT)}: {t:.0f} sec, {len(captions)} sentences")
 
 
 if __name__ == "__main__":
