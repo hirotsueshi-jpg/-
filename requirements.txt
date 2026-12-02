@@ -3,3 +3,4 @@ markdown>=3.5,<4
 pillow>=10,<13
 google-api-python-client>=2.100,<3
 google-auth>=2.20,<3
+numpy>=1.26,<3
