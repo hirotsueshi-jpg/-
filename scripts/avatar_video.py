@@ -31,10 +31,13 @@ W, H = 1080, 1920
 FPS = 30
 AV = mv.VCFG.get("avatar", {})
 SPRITES = mv.ROOT / "assets" / "avatar"
-AVATAR_TOP = 1110  # the character sits in a white "monitor" frame at the bottom
+# The caster sits in a white frame with the same margin on every side, centred in the space
+# between the subtitles (they end at y=1038 at most) and the bottom of the screen.
+CAPTION_BOTTOM = 1038
 BG, CARD = mv.BG, mv.CARD
 LEVELS = 5
-SCALE = 0.8  # on-screen size of the caster (1.0 = the 3x sprites as built)
+SCALE = 0.62  # on-screen size of the caster (1.0 = the 3x sprites as built)
+PAD = 34      # white margin around the caster inside the frame (same on all sides)
 
 
 # ---------- voice with timing ----------
@@ -109,10 +112,13 @@ def load_sprites() -> dict[tuple[str, str], Image.Image]:
     for f in SPRITES.glob("*_*.png"):
         eyes, mouth = f.stem.split("_", 1)
         im = Image.open(f).convert("RGB")
-        out[(eyes, mouth)] = im.resize((round(im.width * SCALE), round(im.height * SCALE)), Image.LANCZOS)
+        im = im.resize((round(im.width * SCALE), round(im.height * SCALE)), Image.LANCZOS)
+        framed = Image.new("RGB", (im.width + 2 * PAD, im.height + 2 * PAD), (255, 255, 255))
+        framed.paste(im, (PAD, PAD))
+        out[(eyes, mouth)] = framed
     w, h = next(iter(out.values())).size
     corners = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(corners).rounded_rectangle((0, 0, w - 1, h + 60), radius=36, fill=255)
+    ImageDraw.Draw(corners).rounded_rectangle((0, 0, w - 1, h - 1), radius=32, fill=255)
     for k, im in out.items():
         im = im.convert("RGBA")
         im.putalpha(corners)
@@ -276,6 +282,8 @@ def render(script: dict, date: str, mp4: Path, use_mock: bool) -> tuple[float, l
     sprites = load_sprites()
     sw = next(iter(sprites.values())).width
     sx = (W - sw) // 2
+    sh = next(iter(sprites.values())).height
+    sy = CAPTION_BOTTOM + (H - CAPTION_BOTTOM - sh) // 2  # same space above and below the frame
     mouths = frame_mouths(timeline, audio, t, use_mock)
     rnd = random.Random(1)
     blinks, b = [], 1.5
@@ -302,7 +310,7 @@ def render(script: dict, date: str, mp4: Path, use_mock: bool) -> tuple[float, l
         eyes = "closed" if any(a <= now < e for a, e in blinks) else "open"
         frame = cache[seg].copy()
         sp = sprites[(eyes, mouths[fi])]
-        frame.paste(sp, (sx, AVATAR_TOP), sp)
+        frame.paste(sp, (sx, sy), sp)
         ff.stdin.write(frame.tobytes())
     ff.stdin.close()
     if ff.wait() != 0:
