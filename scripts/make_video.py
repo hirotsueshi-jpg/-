@@ -53,6 +53,8 @@ YouTubeショート用の縦型スライド動画（約50秒）の構成と読�
 ルール:
 - 内容は渡された記事に書かれていることだけを使います。新しい事実・数字を足さないでください。
 - 「要確認」と書かれた点は動画では触れないか、断定せずに伝えます。
+- 記事の言い回しの強さを変えません。「決定」「確認」「方針案」「方針を固めたと報じられた」「報じられた」などは記事のとおりに使い、
+  記事で「確認」とあるものを「決めました」、「報じられた」とあるものを言い切りに、のように強めてはいけません。
 - 読み上げ原稿は合計で260〜300字（約50秒、60秒を超えないこと）。話し言葉で、一文を短く（30字前後）。記号や括弧、英字略語の多用は避け、読み上げやすくします。
 - 最初の一文で一番大きなニュースを言い切り、視聴者を引きつけます（「こんにちは」などのあいさつは不要）。
 - 数字は読み間違えにくい書き方にします（例: 5.01% → 5.01パーセント）。
@@ -194,30 +196,40 @@ def font(size: int) -> ImageFont.FreeTypeFont:
     raise SystemExit("日本語フォントが見つかりません（fonts-noto-cjk をインストールしてください）")
 
 
+_PHRASES = None
+
+
+def _phrases(text: str) -> list[str]:
+    """Split Japanese into natural phrases (BudouX), e.g. 来春の|賃上げ6%要求へ."""
+    global _PHRASES
+    if _PHRASES is None:
+        import budoux
+        _PHRASES = budoux.load_default_japanese_parser()
+    return _PHRASES.parse(text)
+
+
+def _tokens(text: str) -> list[str]:
+    """Smaller pieces for a phrase too long for one line: never split numbers or katakana words."""
+    return re.findall(r"[0-9０-９][0-9０-９.,．，%％]*[円%％]?|[A-Za-z]+|[ァ-ヶー]+|.", text)
+
+
 def wrap(draw: ImageDraw.ImageDraw, text: str, f, width: int) -> list[str]:
-    """Wrap Japanese text to a pixel width without splitting numbers/latin words
-    (e.g. "1092円", "5.01%") and without starting a line with closing punctuation."""
-    tokens = re.findall(r"[0-9０-９][0-9０-９.,．，%％]*[円%％]?|[A-Za-z]+|[ァ-ヶー]+|.", text)
+    """Wrap Japanese text to a pixel width, breaking only between natural phrases
+    (so not 来春の賃上|げ but 来春の|賃上げ), and never starting a line with closing punctuation."""
     lines, cur = [], ""
-    for tok in tokens:
-        if cur and draw.textlength(cur + tok, font=f) > width:
-            if tok in "、。）」』,.!?！？":
+    for phrase in _phrases(text):
+        pieces = [phrase] if draw.textlength(phrase, font=f) <= width else _tokens(phrase)
+        for tok in pieces:
+            if cur and draw.textlength(cur + tok, font=f) > width:
+                if tok in "、。）」』,.!?！？":
+                    cur += tok
+                    continue
+                lines.append(cur)
+                cur = tok
+            else:
                 cur += tok
-                continue
-            lines.append(cur)
-            cur = tok
-        else:
-            cur += tok
     if cur:
         lines.append(cur)
-    # don't leave a lonely 1-2 characters (like "く？") on the last line: move a little down
-    if len(lines) > 1 and len(re.sub(r"[、。！？!?）」』]", "", lines[-1])) <= 2:
-        prev = lines[-2]
-        k = 2
-        while k < len(prev) - 1 and re.match(r"[0-9０-９A-Za-zァ-ヶー.,%％円]", prev[-k]):
-            k += 1  # don't cut a number or katakana word in half
-        if draw.textlength(prev[-k:] + lines[-1], font=f) <= width:
-            lines[-2], lines[-1] = prev[:-k], prev[-k:] + lines[-1]
     return lines
 
 
