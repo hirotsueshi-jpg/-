@@ -1,0 +1,8 @@
+{
+  "_comment": "Positions inside one panel (x0, y0, x1, y1) of sheet.png. Change these when the picture changes.",
+  "face": [140, 150, 420, 480],
+  "mouth": [225, 360, 345, 470],
+  "eyes": [140, 240, 420, 350],
+  "eye_left": [150, 250, 262, 345],
+  "eye_right": [303, 250, 415, 345]
+}

@@ -31,8 +31,13 @@ W, H = 1080, 1920
 FPS = 30
 AV = mv.VCFG.get("avatar", {})
 SPRITES = mv.ROOT / "assets" / "avatar"
-SPRITE_W = 640  # on-screen width of the character
-AVATAR_TOP = 1090
+SPRITE_W = 700  # on-screen width of the character
+AVATAR_TOP = 1080
+
+# Match the video background to the character picture's own background (assets/avatar/bg.json).
+_bg = SPRITES / "bg.json"
+BG = tuple(json.loads(_bg.read_text())["bg"]) if _bg.exists() else mv.BG
+CARD = tuple(min(255, c + d) for c, d in zip(BG, (16, 18, 28)))
 
 
 # ---------- voice with timing ----------
@@ -111,7 +116,7 @@ def load_sprites() -> dict[tuple[str, str], Image.Image]:
 
 
 def base_frame(slide: dict, date: str, index: int, total: int, caption: str) -> Image.Image:
-    img = Image.new("RGB", (W, H), mv.BG)
+    img = Image.new("RGB", (W, H), BG)
     d = ImageDraw.Draw(img)
     f = mv.font
     d.rectangle([0, 0, W, 16], fill=mv.ACCENT)
@@ -120,7 +125,7 @@ def base_frame(slide: dict, date: str, index: int, total: int, caption: str) -> 
 
     # slide card
     top, bottom = 150, 900
-    d.rounded_rectangle([50, top, W - 50, bottom], radius=36, fill=mv.CARD)
+    d.rounded_rectangle([50, top, W - 50, bottom], radius=36, fill=CARD)
     kind = slide["kind"]
     if kind == "opening":
         d.text((W // 2, top + 50), "今日の労働ニュース", font=f(50), fill=mv.ACCENT, anchor="mt")
