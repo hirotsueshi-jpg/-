@@ -12,7 +12,7 @@ The body and hair always come from picture 1, so nothing jitters while talking.
 Writes assets/avatar/<eyes>_<mouth>.png (eyes: open/closed, mouth: n/a/i/u/e/o)
 and assets/avatar/bg.json (the sheet's background colour, used for the video).
 
-  python scripts/avatar/build_from_sheet.py path/to/sheet.webp
+  python scripts/avatar/build_from_sheet.py assets/avatar/source/sheet.png
 """
 
 import json
@@ -24,12 +24,10 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageStat
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets" / "avatar"
 
-# Regions in picture 1 (sheet panel coordinates).
-MOUTH = (270, 470, 440, 630)
-EYES = (170, 320, 550, 480)  # both eyes, for alignment
-EYE_L = (182, 338, 334, 466)  # each eye, for pasting (keeps the bangs untouched)
-EYE_R = (384, 338, 538, 466)
-FACE = (170, 150, 520, 620)  # used to find the overall offset of each picture
+# Regions in picture 1 (panel coordinates), read from regions.json next to the sheet:
+#   face (to find each picture's overall offset), mouth, eyes (both, for alignment),
+#   eye_left / eye_right (each eye, for pasting; keeps the bangs untouched)
+MOUTH = EYES = EYE_L = EYE_R = FACE = None
 
 
 def diff(a: Image.Image, b: Image.Image, box) -> float:
@@ -64,7 +62,11 @@ def soft_mask(size, box, feather=14, solid=False):
 
 
 def main() -> None:
-    sheet = Image.open(sys.argv[1]).convert("RGB")
+    global MOUTH, EYES, EYE_L, EYE_R, FACE
+    sheet_path = Path(sys.argv[1])
+    r = json.loads((sheet_path.parent / "regions.json").read_text(encoding="utf-8"))
+    FACE, MOUTH, EYES, EYE_L, EYE_R = (tuple(r[k]) for k in ("face", "mouth", "eyes", "eye_left", "eye_right"))
+    sheet = Image.open(sheet_path).convert("RGB")
     pw = sheet.width // 4
     P = [sheet.crop((i * pw, 0, (i + 1) * pw, sheet.height)) for i in range(4)]
     base = P[0]
@@ -84,10 +86,10 @@ def main() -> None:
                 img.paste(src, (0, 0), soft_mask(img.size, box, feather=4, solid=True))
         if mouth in ("a", "i", "e"):
             src, box = patches["wide"]
-            img.paste(src, (0, 0), soft_mask(img.size, box))
+            img.paste(src, (0, 0), soft_mask(img.size, box, feather=5, solid=True))
         elif mouth in ("u", "o"):
             src, box = patches["round"]
-            img.paste(src, (0, 0), soft_mask(img.size, box))
+            img.paste(src, (0, 0), soft_mask(img.size, box, feather=5, solid=True))
         # fade the picture's edges so it blends into the video background
         edge = Image.new("L", img.size, 0)
         ImageDraw.Draw(edge).rectangle((60, 40, img.width - 60, img.height + 100), fill=255)
