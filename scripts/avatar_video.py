@@ -37,7 +37,7 @@ CAPTION_BOTTOM = 1038
 BG, CARD = mv.BG, mv.CARD
 LEVELS = 5
 SCALE = 0.75  # on-screen size of the caster (1.0 = the 3x sprites as built)
-PAD = 30      # white margin above and below the caster; the white band spans the full width
+BAND_TOP = 1100  # the white band starts here and runs to the bottom of the screen, edge to edge
 
 
 # ---------- voice with timing ----------
@@ -113,8 +113,11 @@ def load_sprites() -> dict[tuple[str, str], Image.Image]:
         eyes, mouth = f.stem.split("_", 1)
         im = Image.open(f).convert("RGB")
         im = im.resize((round(im.width * SCALE), round(im.height * SCALE)), Image.LANCZOS)
-        band = Image.new("RGB", (W, im.height + 2 * PAD), (255, 255, 255))  # white from edge to edge
-        band.paste(im, ((W - im.width) // 2, PAD))
+        # white from edge to edge and down to the bottom; the caster stands on the bottom edge
+        # (no margin below her, so she does not look cut off)
+        paper = im.getpixel((2, 2))  # the picture's own white, so its edges don't show
+        band = Image.new("RGB", (W, H - BAND_TOP), paper)
+        band.paste(im, ((W - im.width) // 2, band.height - im.height))
         out[(eyes, mouth)] = band.convert("RGBA")
     return out
 
@@ -276,7 +279,7 @@ def render(script: dict, date: str, mp4: Path, use_mock: bool) -> tuple[float, l
     sw = next(iter(sprites.values())).width
     sx = (W - sw) // 2
     sh = next(iter(sprites.values())).height
-    sy = CAPTION_BOTTOM + (H - CAPTION_BOTTOM - sh) // 2  # same space above and below the frame
+    sy = BAND_TOP
     mouths = frame_mouths(timeline, audio, t, use_mock)
     rnd = random.Random(1)
     blinks, b = [], 1.5
