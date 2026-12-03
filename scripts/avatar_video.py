@@ -108,29 +108,48 @@ def guessed_mouth(text: str, dur: float) -> list[tuple[float, float, str]]:
 
 # ---------- drawing ----------
 
-def cutout_alpha(im: Image.Image) -> Image.Image:
-    """Alpha mask that removes the picture's white background: white touching the top/left/right
-    edge, plus white gaps enclosed by hair at the far left/right. The blouse, the whites of the
-    eyes and the earrings stay (they are in the middle or small)."""
+def cutout_alpha(im: Image.Image) -> tuple[Image.Image, Image.Image]:
+    """Cut the caster out of the picture's white background.
+
+    Returns (alpha, filler):
+      alpha  - 0 where the white background is: white touching the top/left/right edge, and
+               large white gaps enclosed by hair at the far left/right
+      filler - small white gaps enclosed by hair at the sides (e.g. between the ear and the hair)
+               painted with the surrounding hair colour, so no studio blue shows through them
+    The blouse, the whites of the eyes and the earrings are in the middle or tiny and stay as they are."""
     import numpy as np
 
-    a = np.asarray(im.convert("RGB")).astype(np.int16)
+    rgb = np.asarray(im.convert("RGB"))
+    a = rgb.astype(np.int16)
     near = (a.min(axis=2) > 218) & ((a.max(axis=2) - a.min(axis=2)) < 16)
     m = Image.fromarray((near * 255).astype(np.uint8), "L").copy()  # copy: fromarray memory is read-only
     w, h = m.size
     for p in [(x, 0) for x in range(0, w, 4)] + [(0, y) for y in range(0, h, 4)] + [(w - 1, y) for y in range(0, h, 4)]:
         if m.getpixel(p) == 255:
             ImageDraw.floodfill(m, p, 128)
+    filler = np.zeros((h, w, 4), dtype=np.uint8)
     ys, xs = np.nonzero(np.asarray(m) == 255)
-    for y, x in zip(ys[::7], xs[::7]):
+    for y, x in zip(ys[::5], xs[::5]):
         if m.getpixel((int(x), int(y))) != 255:
             continue
         ImageDraw.floodfill(m, (int(x), int(y)), 64)
-        cols = np.nonzero(np.asarray(m) == 64)[1]
+        comp = np.asarray(m) == 64
+        cols = np.nonzero(comp)[1]
         side = cols.mean() < 0.2 * w or cols.mean() > 0.8 * w
-        ImageDraw.floodfill(m, (int(x), int(y)), 128 if (side and cols.size > 25) else 200)
+        if side and cols.size > 600:  # a big gap at the edge of the picture: background
+            ImageDraw.floodfill(m, (int(x), int(y)), 128)
+        elif side and cols.size > 25:  # a small gap inside the hair: paint it hair-coloured
+            grown = np.asarray(Image.fromarray(comp.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(7))) > 0
+            ring = rgb[grown & ~comp & ~near]
+            colour = np.median(ring, axis=0) if len(ring) else np.array([90, 50, 40])
+            filler[comp] = (*colour.astype(np.uint8), 255)
+            ImageDraw.floodfill(m, (int(x), int(y)), 200)
+        else:
+            ImageDraw.floodfill(m, (int(x), int(y)), 200)
     alpha = Image.fromarray(np.where(np.asarray(m) == 128, 0, 255).astype(np.uint8)).copy()
-    return alpha.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.2))
+    alpha = alpha.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.2))
+    fill = Image.fromarray(filler, "RGBA").filter(ImageFilter.GaussianBlur(0.8))
+    return alpha, fill
 
 
 def studio_set(width: int, height: int) -> tuple[Image.Image, Image.Image]:
@@ -179,14 +198,16 @@ def load_sprites() -> dict[tuple[str, str], Image.Image]:
     """{(eyes, mouth): the studio set with the caster in it}; mouth is "closed" or vowel+level."""
     files = sorted(SPRITES.glob("*_*.png"))
     first = Image.open(next(f for f in files if f.stem == "open_closed")).convert("RGB")
-    alpha = cutout_alpha(first)  # same for all sprites: only the mouth and eyes differ
+    alpha, filler = cutout_alpha(first)  # same for all sprites: only the mouth and eyes differ
     size = (round(first.width * SCALE), round(first.height * SCALE))
     alpha = alpha.resize(size, Image.LANCZOS)
+    filler = filler.resize(size, Image.LANCZOS)
     back, desk = studio_set(W, H - BAND_TOP)
     out = {}
     for f in files:
         eyes, mouth = f.stem.split("_", 1)
         im = Image.open(f).convert("RGB").resize(size, Image.LANCZOS)
+        im.paste(filler, (0, 0), filler)  # hair colour in the small gaps (e.g. behind the ear)
         band = back.copy()
         band.paste(im, ((W - im.width) // 2, CASTER_TOP), alpha)  # she sits behind the desk
         band.paste(desk, (0, band.height - DESK_H), desk)
