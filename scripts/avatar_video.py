@@ -114,8 +114,8 @@ def cutout_alpha(im: Image.Image) -> tuple[Image.Image, Image.Image]:
     Returns (alpha, filler):
       alpha  - 0 where the white background is: white touching the top/left/right edge, and
                large white gaps enclosed by hair at the far left/right
-      filler - small white gaps enclosed by hair at the sides (e.g. between the ear and the hair)
-               painted with the surrounding hair colour, so no studio blue shows through them
+      filler - small white areas enclosed at the sides (e.g. inside the ear), painted with the
+               skin colour next to them, so no studio blue shows through
     The blouse, the whites of the eyes and the earrings are in the middle or tiny and stay as they are."""
     import numpy as np
 
@@ -138,10 +138,11 @@ def cutout_alpha(im: Image.Image) -> tuple[Image.Image, Image.Image]:
         side = cols.mean() < 0.2 * w or cols.mean() > 0.8 * w
         if side and cols.size > 600:  # a big gap at the edge of the picture: background
             ImageDraw.floodfill(m, (int(x), int(y)), 128)
-        elif side and cols.size > 25:  # a small gap inside the hair: paint it hair-coloured
-            grown = np.asarray(Image.fromarray(comp.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(7))) > 0
-            ring = rgb[grown & ~comp & ~near]
-            colour = np.median(ring, axis=0) if len(ring) else np.array([90, 50, 40])
+        elif side and cols.size > 25:  # a small white area (e.g. part of the ear): paint it skin-coloured
+            grown = np.asarray(Image.fromarray(comp.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(15))) > 0
+            ring = rgb[grown & ~comp & ~near].astype(np.int16)
+            skin = ring[(ring[:, 0] > 215) & (ring[:, 1] > 165) & (ring[:, 2] > 140) & (ring[:, 0] - ring[:, 2] > 15)]
+            colour = np.median(skin, axis=0) if len(skin) else np.array([250, 222, 205])
             filler[comp] = (*colour.astype(np.uint8), 255)
             ImageDraw.floodfill(m, (int(x), int(y)), 200)
         else:
@@ -207,7 +208,7 @@ def load_sprites() -> dict[tuple[str, str], Image.Image]:
     for f in files:
         eyes, mouth = f.stem.split("_", 1)
         im = Image.open(f).convert("RGB").resize(size, Image.LANCZOS)
-        im.paste(filler, (0, 0), filler)  # hair colour in the small gaps (e.g. behind the ear)
+        im.paste(filler, (0, 0), filler)  # skin colour in small white areas such as inside the ear
         band = back.copy()
         band.paste(im, ((W - im.width) // 2, CASTER_TOP), alpha)  # she sits behind the desk
         band.paste(desk, (0, band.height - DESK_H), desk)
