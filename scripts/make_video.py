@@ -290,6 +290,11 @@ def render_slide(slide: dict, date: str, index: int, total: int, caption: str = 
         y = centered(d, wrap(d, slide["heading"], hf, W - 2 * M)[:3], hf, 600, 110, FG)
         sub = (VCFG.get("ending") or {}).get("sub", "▶ プロフィールのリンクから")
         d.text((W // 2, y + 60), sub, font=font(52), fill=ACCENT, anchor="mt")
+        end = VCFG.get("ending") or {}
+        if end.get("site_guide"):
+            d.text((W // 2, y + 160), end["site_guide"], font=font(48), fill=FG, anchor="mt")
+        if end.get("search_guide"):
+            d.text((W // 2, y + 240), end["search_guide"], font=font(40), fill=MUTED, anchor="mt")
         credit = VCFG.get("credit", "")
         if credit:
             d.text((W // 2, 1180), credit, font=font(34), fill=MUTED, anchor="mt")

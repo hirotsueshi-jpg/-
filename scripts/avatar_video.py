@@ -294,9 +294,20 @@ def base_frame(slide: dict, date: str, index: int, total: int, caption: str) -> 
             d.text((180, y), mv.wrap(d, t, f(54), W - 280)[0], font=f(54), fill=mv.FG)
             y += 82
     elif kind == "ending":
-        d.text((W // 2, top + 220), slide["heading"], font=f(88), fill=mv.FG, anchor="mt")
-        sub = (mv.VCFG.get("ending") or {}).get("sub", "")
-        d.text((W // 2, top + 360), sub, font=f(52), fill=mv.ACCENT, anchor="mt")
+        end = mv.VCFG.get("ending") or {}
+        d.text((W // 2, top + 110), slide["heading"], font=f(88), fill=mv.FG, anchor="mt")
+        d.text((W // 2, top + 240), end.get("sub", ""), font=f(52), fill=mv.ACCENT, anchor="mt")
+        # how to get to the site: links in a Short are not clickable, so point to the channel profile
+        guide = end.get("site_guide", "")
+        if guide:
+            gy = top + 380
+            gf = f(44)
+            gw = d.textlength(guide, font=gf)
+            d.rounded_rectangle([W // 2 - gw / 2 - 36, gy - 16, W // 2 + gw / 2 + 36, gy + 72], radius=44, fill=(255, 255, 255))
+            d.text((W // 2, gy + 28), guide, font=gf, fill=mv.BG, anchor="mm")
+        search = end.get("search_guide", "")
+        if search:
+            d.text((W // 2, top + 500), search, font=f(44), fill=mv.FG, anchor="mt")
         credit = AV.get("credit", "")
         if credit:
             d.text((W // 2, bottom - 70), credit, font=f(32), fill=mv.MUTED, anchor="mt")
