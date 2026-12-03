@@ -296,7 +296,7 @@ def base_frame(slide: dict, date: str, index: int, total: int, caption: str) -> 
     elif kind == "ending":
         end = mv.VCFG.get("ending") or {}
         d.text((W // 2, top + 110), slide["heading"], font=f(88), fill=mv.FG, anchor="mt")
-        d.text((W // 2, top + 240), end.get("sub", ""), font=f(52), fill=mv.ACCENT, anchor="mt")
+        d.text((W // 2, top + 240), end.get("sub", ""), font=f(46), fill=mv.ACCENT, anchor="mt")
         # how to get to the site: links in a Short are not clickable, so point to the channel profile
         guide = end.get("site_guide", "")
         if guide:
