@@ -22,7 +22,7 @@ import urllib.request
 import wave
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 sys.path.insert(0, os.path.dirname(__file__))
 import make_video as mv  # noqa: E402
@@ -37,7 +37,9 @@ CAPTION_BOTTOM = 1038
 BG, CARD = mv.BG, mv.CARD
 LEVELS = 5
 SCALE = 0.75  # on-screen size of the caster (1.0 = the 3x sprites as built)
-BAND_TOP = 1100  # the white band starts here and runs to the bottom of the screen, edge to edge
+BAND_TOP = 1100  # the studio set starts here and runs to the bottom of the screen, edge to edge
+DESK_H = 120     # the news desk in front of the caster
+CASTER_TOP = 24  # her head starts this far below the top of the set (the desk covers her chest)
 
 
 # ---------- voice with timing ----------
@@ -106,18 +108,110 @@ def guessed_mouth(text: str, dur: float) -> list[tuple[float, float, str]]:
 
 # ---------- drawing ----------
 
+def cutout_alpha(im: Image.Image) -> tuple[Image.Image, Image.Image]:
+    """Cut the caster out of the picture's white background.
+
+    Returns (alpha, filler):
+      alpha  - 0 where the white background is: white touching the top/left/right edge, and
+               large white gaps enclosed by hair at the far left/right
+      filler - small white areas enclosed at the sides (e.g. inside the ear), painted with the
+               skin colour next to them, so no studio blue shows through
+    The blouse, the whites of the eyes and the earrings are in the middle or tiny and stay as they are."""
+    import numpy as np
+
+    rgb = np.asarray(im.convert("RGB"))
+    a = rgb.astype(np.int16)
+    near = (a.min(axis=2) > 218) & ((a.max(axis=2) - a.min(axis=2)) < 16)
+    m = Image.fromarray((near * 255).astype(np.uint8), "L").copy()  # copy: fromarray memory is read-only
+    w, h = m.size
+    for p in [(x, 0) for x in range(0, w, 4)] + [(0, y) for y in range(0, h, 4)] + [(w - 1, y) for y in range(0, h, 4)]:
+        if m.getpixel(p) == 255:
+            ImageDraw.floodfill(m, p, 128)
+    filler = np.zeros((h, w, 4), dtype=np.uint8)
+    ys, xs = np.nonzero(np.asarray(m) == 255)
+    for y, x in zip(ys[::5], xs[::5]):
+        if m.getpixel((int(x), int(y))) != 255:
+            continue
+        ImageDraw.floodfill(m, (int(x), int(y)), 64)
+        comp = np.asarray(m) == 64
+        cols = np.nonzero(comp)[1]
+        side = cols.mean() < 0.2 * w or cols.mean() > 0.8 * w
+        if side and cols.size > 600:  # a big gap at the edge of the picture: background
+            ImageDraw.floodfill(m, (int(x), int(y)), 128)
+        elif side and cols.size > 25:  # a small white area (e.g. part of the ear): paint it skin-coloured
+            grown = np.asarray(Image.fromarray(comp.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(15))) > 0
+            ring = rgb[grown & ~comp & ~near].astype(np.int16)
+            skin = ring[(ring[:, 0] > 215) & (ring[:, 1] > 165) & (ring[:, 2] > 140) & (ring[:, 0] - ring[:, 2] > 15)]
+            colour = np.median(skin, axis=0) if len(skin) else np.array([250, 222, 205])
+            filler[comp] = (*colour.astype(np.uint8), 255)
+            ImageDraw.floodfill(m, (int(x), int(y)), 200)
+        else:
+            ImageDraw.floodfill(m, (int(x), int(y)), 200)
+    alpha = Image.fromarray(np.where(np.asarray(m) == 128, 0, 255).astype(np.uint8)).copy()
+    alpha = alpha.filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.2))
+    fill = Image.fromarray(filler, "RGBA").filter(ImageFilter.GaussianBlur(0.8))
+    return alpha, fill
+
+
+def studio_set(width: int, height: int) -> tuple[Image.Image, Image.Image]:
+    """(backdrop, desk) for a news-studio look: deep blue wall with a soft spotlight behind the
+    caster, glowing bokeh lights and screen panels; a desk with a light edge and a red stripe."""
+    import numpy as np
+
+    y = np.linspace(0, 1, height)[:, None]
+    x = np.linspace(-1, 1, width)[None, :]
+    top, mid, bot = np.array([10, 22, 54]), np.array([24, 52, 110]), np.array([8, 16, 40])
+    t = np.clip(y * 1.6, 0, 1)[..., None]
+    base = np.where(y[..., None] < 0.6, top + (mid - top) * t, mid + (bot - mid) * np.clip((y[..., None] - 0.6) / 0.4, 0, 1))
+    glow = np.exp(-((x / 0.55) ** 2 + ((y - 0.45) / 0.45) ** 2))[..., None]  # spotlight behind her
+    img = np.clip(base + glow * np.array([40, 70, 110]), 0, 255).astype(np.uint8)
+    back = Image.fromarray(np.broadcast_to(img, (height, width, 3)).copy())
+
+    # screen panels on the wall (left and right)
+    d = ImageDraw.Draw(back, "RGBA")
+    for x0 in (40, width - 260):
+        d.rounded_rectangle((x0, 60, x0 + 220, 330), radius=14, fill=(70, 130, 220, 40), outline=(140, 190, 255, 90), width=2)
+        for k in range(4):
+            d.rectangle((x0 + 24, 100 + k * 52, x0 + 196 - k * 30, 118 + k * 52), fill=(160, 205, 255, 45))
+    # bokeh lights
+    rnd = random.Random(7)
+    bokeh = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+    bd = ImageDraw.Draw(bokeh)
+    for _ in range(26):
+        r = rnd.randint(10, 34)
+        cx, cy = rnd.randint(0, width), rnd.randint(0, int(height * 0.7))
+        bd.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(170, 210, 255, rnd.randint(25, 60)))
+    back.paste(bokeh.filter(ImageFilter.GaussianBlur(3)), (0, 0), bokeh.filter(ImageFilter.GaussianBlur(3)))
+
+    # news desk (drawn in front of the caster)
+    desk = Image.new("RGBA", (width, DESK_H), (0, 0, 0, 0))
+    dd = ImageDraw.Draw(desk)
+    for i in range(DESK_H):  # vertical gradient, darker toward the bottom
+        c = int(60 - 40 * i / DESK_H)
+        dd.line((0, i, width, i), fill=(c, c + 8, c + 30, 255))
+    dd.rectangle((0, 0, width, 6), fill=(210, 225, 245, 255))       # light on the desk edge
+    dd.rectangle((0, 22, width, 30), fill=mv.ACCENT + (255,))         # red stripe
+    dd.text((width // 2, 74), mv.CONFIG["site_title"], font=mv.font(38), fill=(235, 240, 250), anchor="mm")
+    return back, desk
+
+
 def load_sprites() -> dict[tuple[str, str], Image.Image]:
-    """{(eyes, mouth): image}; mouth is "closed" or vowel+level, e.g. "a3"."""
+    """{(eyes, mouth): the studio set with the caster in it}; mouth is "closed" or vowel+level."""
+    files = sorted(SPRITES.glob("*_*.png"))
+    first = Image.open(next(f for f in files if f.stem == "open_closed")).convert("RGB")
+    alpha, filler = cutout_alpha(first)  # same for all sprites: only the mouth and eyes differ
+    size = (round(first.width * SCALE), round(first.height * SCALE))
+    alpha = alpha.resize(size, Image.LANCZOS)
+    filler = filler.resize(size, Image.LANCZOS)
+    back, desk = studio_set(W, H - BAND_TOP)
     out = {}
-    for f in SPRITES.glob("*_*.png"):
+    for f in files:
         eyes, mouth = f.stem.split("_", 1)
-        im = Image.open(f).convert("RGB")
-        im = im.resize((round(im.width * SCALE), round(im.height * SCALE)), Image.LANCZOS)
-        # white from edge to edge and down to the bottom; the caster stands on the bottom edge
-        # (no margin below her, so she does not look cut off)
-        paper = im.getpixel((2, 2))  # the picture's own white, so its edges don't show
-        band = Image.new("RGB", (W, H - BAND_TOP), paper)
-        band.paste(im, ((W - im.width) // 2, band.height - im.height))
+        im = Image.open(f).convert("RGB").resize(size, Image.LANCZOS)
+        im.paste(filler, (0, 0), filler)  # skin colour in small white areas such as inside the ear
+        band = back.copy()
+        band.paste(im, ((W - im.width) // 2, CASTER_TOP), alpha)  # she sits behind the desk
+        band.paste(desk, (0, band.height - DESK_H), desk)
         out[(eyes, mouth)] = band.convert("RGBA")
     return out
 
