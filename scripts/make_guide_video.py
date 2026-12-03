@@ -148,7 +148,7 @@ def main() -> None:
     _, desk = av.studio_set(W, av.DESK_H + 10)
     sprites = caster_sprites()
     sw, sh = next(iter(sprites.values())).size
-    sx, sy = W - sw - 40, H - av.DESK_H - sh + 150  # she sits behind the desk on the right
+    sx, sy = W - sw - 40, H - desk.height - sh + 12  # shoulders rest on the desk (the sprite ends at the shoulders)
     mouths = av.frame_mouths(timeline, audio, t, use_mock)
     rnd = random.Random(3)
     blinks, b = [], 1.5
