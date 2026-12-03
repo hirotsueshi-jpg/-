@@ -8,6 +8,10 @@ on:
     - cron: "41 22 * * 6" # 毎週日曜 7:41 (日本時間) に週1回の長尺動画
   workflow_dispatch:
     inputs:
+      guide:
+        description: "サイトのご案内動画（横長・約1分）を作って投稿する"
+        type: boolean
+        default: false
       weekly:
         description: "週1回の長尺動画を作る"
         type: boolean
@@ -84,9 +88,12 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           VIDEO_NOTE: ${{ inputs.note }}
           WEEKLY: ${{ github.event_name == 'schedule' || inputs.weekly }}
+          GUIDE: ${{ inputs.guide }}
           REDO: ${{ inputs.redo }}
         run: |
-          if [ "$WEEKLY" = "true" ]; then
+          if [ "$GUIDE" = "true" ]; then
+            python scripts/make_guide_video.py
+          elif [ "$WEEKLY" = "true" ]; then
             if [ -n "$REDO" ]; then python scripts/make_weekly_video.py --force; else python scripts/make_weekly_video.py; fi
           else
             python scripts/make_video.py
@@ -124,7 +131,7 @@ jobs:
             {
               if [ -f "$up" ]; then
                 url=$(jq -r .url "$up"); req=$(jq -r .requested "$up"); got=$(jq -r .privacy "$up")
-                case "$slug" in week-*) kind="週1回のまとめ動画";; *) kind="記事のショート動画";; esac
+                case "$slug" in week-*) kind="週1回のまとめ動画";; guide) kind="サイトのご案内動画";; *) kind="記事のショート動画";; esac
                 echo "$slug の$kind を作り、YouTubeに投稿しました。"
                 echo
                 echo "▶ $url"
