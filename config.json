@@ -62,7 +62,17 @@
       "speed": 1.2,
       "credit": "VOICEVOX:四国めたん"
     },
-    "format": "avatar"
+    "format": "avatar",
+    "readings": {
+      "UAゼンセン": "ユーエーゼンセン",
+      "ＵＡゼンセン": "ユーエーゼンセン",
+      "JAM": "ジャム",
+      "ＪＡＭ": "ジャム",
+      "JCM": "ジェイシーエム",
+      "JP労組": "ジェイピー労組",
+      "NEC": "エヌイーシー",
+      "AI": "エーアイ"
+    }
   },
   "youtube_channel_url": "",
   "official_sources": [

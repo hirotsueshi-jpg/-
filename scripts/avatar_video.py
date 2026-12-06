@@ -59,7 +59,7 @@ def speaker_id(name: str, style: str) -> int:
 
 def tts_with_mouth(text: str, speaker: int) -> tuple[bytes, list[tuple[float, float, str]]]:
     """Synthesize `text` and return (pcm, [(start, end, mouth)]) with times in seconds."""
-    q = urllib.parse.urlencode({"text": text, "speaker": speaker})
+    q = urllib.parse.urlencode({"text": mv.spoken(text), "speaker": speaker})
     req = urllib.request.Request(f"{mv.VOICEVOX}/audio_query?{q}", method="POST")
     with urllib.request.urlopen(req, timeout=120) as r:
         query = json.load(r)
