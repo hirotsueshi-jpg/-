@@ -354,8 +354,16 @@ def voicevox_speaker() -> int:
     return speakers[0]["styles"][0]["id"]
 
 
+def spoken(text: str) -> str:
+    """Text as it should be read aloud: names VOICEVOX misreads (e.g. UAゼンセン → ユーエーゼンセン).
+    Only the voice uses this; the captions keep the original spelling. Longest names first."""
+    for k, v in sorted((VCFG.get("readings") or {}).items(), key=lambda kv: -len(kv[0])):
+        text = text.replace(k, v)
+    return text
+
+
 def tts(text: str, speaker: int) -> bytes:
-    q = urllib.parse.urlencode({"text": text, "speaker": speaker})
+    q = urllib.parse.urlencode({"text": spoken(text), "speaker": speaker})
     req = urllib.request.Request(f"{VOICEVOX}/audio_query?{q}", method="POST")
     with urllib.request.urlopen(req, timeout=120) as r:
         query = json.load(r)
