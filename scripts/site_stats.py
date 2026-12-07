@@ -46,16 +46,19 @@ def main() -> None:
     now = dt.datetime.now(JST)
     result = {"fetched": now.strftime("%Y-%m-%d %H:%M"), "periods": {}}
     for label, days in (("7日", 7), ("28日", 28)):
-        p = {"start": (now - dt.timedelta(days=days)).date().isoformat(), "end": now.date().isoformat(), "limit": 20}
-        period = {"start": p["start"], "end": p["end"]}
-        try:
-            period["total"] = get(base, token, "stats/total", start=p["start"], end=p["end"]).get("total", 0)
-            period["pages"] = rows(get(base, token, "stats/hits", **p))
-            period["referrers"] = rows(get(base, token, "stats/toprefs", **p))
-            period["campaigns"] = rows(get(base, token, "stats/campaigns", **p))
-        except Exception as e:  # keep whatever came back
-            period["error"] = f"{type(e).__name__}: {str(e)[:200]}"
-            print("site stats:", period["error"], file=sys.stderr)
+        start = (now - dt.timedelta(days=days)).date().isoformat()
+        end = now.date().isoformat()
+        # the API wants RFC 3339 times
+        p = {"start": f"{start}T00:00:00Z", "end": f"{end}T23:59:59Z", "limit": 20}
+        period = {"start": start, "end": end}
+        calls = (("total", "stats/total"), ("pages", "stats/hits"), ("referrers", "stats/toprefs"), ("campaigns", "stats/campaigns"))
+        for key, path in calls:  # one failure (e.g. 404 while there is no data yet) must not hide the others
+            try:
+                data = get(base, token, path, **(p if key != "total" else {"start": p["start"], "end": p["end"]}))
+                period[key] = data.get("total", 0) if key == "total" else rows(data)
+            except Exception as e:
+                period.setdefault("errors", []).append(f"{path}: {type(e).__name__}: {str(e)[:150]}")
+                print("site stats:", period["errors"][-1], file=sys.stderr)
         result["periods"][label] = period
 
     OUT.mkdir(parents=True, exist_ok=True)
@@ -63,8 +66,8 @@ def main() -> None:
     lines = [f"# サイトのアクセス（{result['fetched']} 時点）", ""]
     for label, per in result["periods"].items():
         lines += [f"## 直近{label}（{per['start']}〜{per['end']}）: 訪問 {per.get('total', '?')}", ""]
-        if per.get("error"):
-            lines += [f"※ 取得できませんでした: {per['error']}", ""]
+        for err in per.get("errors", []):
+            lines += [f"※ 取得できませんでした: {err}（まだ訪問がないときは 404 になります）"]
         for key, name in (("referrers", "どこから来たか"), ("campaigns", "どの動画から来たか（utm_campaign）"), ("pages", "読まれたページ")):
             if per.get(key):
                 lines += [f"### {name}"] + [f"- {r['name']}: {r['count']}" for r in per[key][:10]] + [""]
