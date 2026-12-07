@@ -1,4 +1,4 @@
-name: YouTubeの数字を集める
+name: YouTubeとサイトの数字を集める
 
 on:
   workflow_dispatch:
@@ -27,6 +27,13 @@ jobs:
         run: |
           python scripts/youtube_stats.py
           cat data/stats/latest.md >> "$GITHUB_STEP_SUMMARY"
+      - name: サイトのアクセスを集める
+        continue-on-error: true
+        env:
+          GOATCOUNTER_TOKEN: ${{ secrets.GOATCOUNTER_TOKEN }}
+        run: |
+          python scripts/site_stats.py
+          [ -f data/stats/site.md ] && cat data/stats/site.md >> "$GITHUB_STEP_SUMMARY" || true
       - name: 記録を保存
         run: |
           git config user.name "github-actions[bot]"

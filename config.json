@@ -153,5 +153,6 @@
       "max_items": 6
     }
   ],
-  "factcheck": false
+  "factcheck": false,
+  "goatcounter": "roudounews"
 }

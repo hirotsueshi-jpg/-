@@ -425,7 +425,8 @@ def make(post: dict, use_mock: bool) -> None:
         encoding="utf-8",
     )
 
-    url = f"{CONFIG['base_url'].rstrip('/')}/{slug}.html"
+    # utm_* tells the site's access counter (GoatCounter) that the visitor came from this Short
+    url = f"{CONFIG['base_url'].rstrip('/')}/{slug}.html?utm_source=youtube&utm_medium=shorts&utm_campaign={slug}"
     credit = (VCFG.get("avatar") or {}).get("credit", "") if avatar else VCFG.get("credit", "")
     description = f"{script['youtube_summary']}\n\n▼記事と出典はこちら\n{url}\n\n{CONFIG['site_description']}\n"
     if credit:

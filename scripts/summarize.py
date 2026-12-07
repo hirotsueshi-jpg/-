@@ -183,7 +183,8 @@ def render(digest: dict, candidates: list[dict], date: str) -> str:
 
 def write_pr_body(digest: dict, date: str) -> None:
     """Pull request description: review steps plus a ready-to-edit X post."""
-    url = f"{CONFIG['base_url'].rstrip('/')}/{date}.html"
+    # utm_source tells the site's access counter (GoatCounter) that the visitor came from X
+    url = f"{CONFIG['base_url'].rstrip('/')}/{date}.html?utm_source=x"
     n = len(digest["x_post"])
     warn = f"\n> ⚠️ {n}字あります。Xの上限（全角140字）を超えないよう短くしてください。\n" if n > 140 else ""
     body = f"""AIが作った今日の下書きです。

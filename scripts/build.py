@@ -120,6 +120,9 @@ def page(title: str, body: str, description: str, path: str) -> str:
     if CONFIG.get("adsense_client"):
         head_ads = ('<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
                     f'?client={html.escape(CONFIG["adsense_client"])}" crossorigin="anonymous"></script>')
+    if CONFIG.get("goatcounter"):  # cookie-free access counter (no consent banner needed)
+        gc = html.escape(CONFIG["goatcounter"])
+        head_ads += f'<script data-goatcounter="https://{gc}.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>'
     return f"""<!doctype html><html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{t}</title><meta name="description" content="{html.escape(description[:120])}">
@@ -190,7 +193,7 @@ def main() -> None:
 
     privacy = """<h1 class="post-title">プライバシーポリシー</h1>
 <h2>広告について</h2><p>当サイトは第三者配信の広告サービス（Google アドセンス等）を利用することがあります。広告配信事業者は、ユーザーの興味に応じた広告を表示するためにCookieを使用することがあります。Cookieを無効にする方法やGoogleアドセンスについては、<a href="https://policies.google.com/technologies/ads?hl=ja">Googleの広告に関するポリシー</a>をご覧ください。</p>
-<h2>アクセス解析について</h2><p>当サイトはアクセス解析ツールを利用することがあります。これらはCookieを使用して匿名のトラフィックデータを収集しており、個人を特定するものではありません。</p>
+<h2>アクセス解析について</h2><p>当サイトは、どの記事がどれだけ読まれているかを知るために、アクセス解析ツール「GoatCounter」を利用しています。GoatCounterはCookieを使用せず、閲覧したページ、参照元（どのサイトから来たか）、ブラウザの種類、画面の大きさ、おおまかな国・地域などを匿名で集計するもので、個人を特定する情報は収集しません。詳しくは<a href="https://www.goatcounter.com/help/privacy">GoatCounterのプライバシーポリシー</a>をご覧ください。</p>
 <h2>免責事項</h2><p>当サイトの情報の正確性には努めていますが、内容を保証するものではありません。当サイトの情報によって生じた損害について責任を負いかねます。</p>
 <h2>著作権</h2><p>引用・出典元の記事の著作権は各報道機関に帰属します。当サイトの要約・解説は独自に作成したものです。</p>"""
     (OUT / "privacy.html").write_text(page("プライバシーポリシー", privacy, "プライバシーポリシー", "privacy.html"), encoding="utf-8")
