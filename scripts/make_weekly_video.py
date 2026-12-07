@@ -321,7 +321,7 @@ def main() -> None:
             last = start
     base = mv.CONFIG["base_url"].rstrip("/")
     description = f"{script['youtube_summary']}\n\n▼目次\n" + "".join(f"{mmss(a)} {name}\n" for a, name in marks)
-    description += "\n▼今週の記事\n" + "".join(f"{p['date']} {p['title']}\n{base}/{p['slug']}.html\n" for p in posts)
+    description += "\n▼今週の記事\n" + "".join(f"{p['date']} {p['title']}\n{base}/{p['slug']}.html?utm_source=youtube&utm_medium=weekly\n" for p in posts)
     description += f"\n{mv.CONFIG['site_description']}\n"
     if mv.VCFG.get("credit"):
         description += f"\n音声: {mv.VCFG['credit']}\n"
