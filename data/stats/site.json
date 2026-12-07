@@ -1,17 +1,40 @@
 {
-  "fetched": "2026-12-07 20:00",
+  "fetched": "2026-12-07 20:04",
   "periods": {
     "7日": {
       "start": "2026-11-30",
       "end": "2026-12-07",
-      "error": "HTTPError: HTTP Error 404: Not Found"
+      "total": 1,
+      "pages": [
+        {
+          "name": "/-",
+          "count": 1
+        }
+      ],
+      "referrers": [
+        {
+          "name": "(なし)",
+          "count": 1
+        }
+      ],
+      "campaigns": []
     },
     "28日": {
       "start": "2026-11-09",
       "end": "2026-12-07",
-      "total": 0,
-      "pages": [],
-      "referrers": [],
+      "total": 1,
+      "pages": [
+        {
+          "name": "/-",
+          "count": 1
+        }
+      ],
+      "referrers": [
+        {
+          "name": "(なし)",
+          "count": 1
+        }
+      ],
       "campaigns": []
     }
   }
