@@ -128,7 +128,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "latest.json").write_text(json.dumps({
         "fetched": now,
-        "channel": {"title": ch["snippet"]["title"], **{k: int(v) for k, v in ch["statistics"].items() if v.isdigit()}},
+        "channel": {"title": ch["snippet"]["title"], **{k: int(v) for k, v in ch["statistics"].items() if isinstance(v, str) and v.isdigit()}},
         "videos": rows, "by_day": by_day, "by_source": by_source, "analytics_error": analytics_error,
     }, ensure_ascii=False, indent=2), encoding="utf-8")
 
