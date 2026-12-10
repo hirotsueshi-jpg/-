@@ -10,6 +10,7 @@ Run on its own, it is a trial: it writes build/video/test-avatar-<date>.mp4 only
 
   python scripts/avatar_video.py --post 2026-12-02          # needs ANTHROPIC_API_KEY + VOICEVOX
   python scripts/avatar_video.py --post 2026-12-02 --mock   # no API / no TTS (silent, guessed mouth)
+  python scripts/avatar_video.py --post 2026-12-02 --saved  # reuse that day's saved script (data/videos/)
 """
 
 import json
@@ -29,8 +30,8 @@ import make_video as mv  # noqa: E402
 
 W, H = 1080, 1920
 FPS = 30
-AV = mv.VCFG.get("avatar", {})
-SPRITES = mv.ROOT / "assets" / "avatar"
+AV = mv.avatar_cfg()
+SPRITES = mv.ROOT / AV.get("sprites", "assets/avatar")  # each caster has her own folder of sprites
 # The caster sits in a white frame with the same margin on every side, centred in the space
 # between the subtitles (they end at y=1038 at most) and the bottom of the screen.
 CAPTION_BOTTOM = 1038
@@ -108,7 +109,7 @@ def guessed_mouth(text: str, dur: float) -> list[tuple[float, float, str]]:
 
 # ---------- drawing ----------
 
-def cutout_alpha(im: Image.Image) -> tuple[Image.Image, Image.Image]:
+def cutout_alpha(im: Image.Image, white: int = 218) -> tuple[Image.Image, Image.Image]:
     """Cut the caster out of the picture's white background.
 
     Returns (alpha, filler):
@@ -116,12 +117,14 @@ def cutout_alpha(im: Image.Image) -> tuple[Image.Image, Image.Image]:
                large white gaps enclosed by hair at the far left/right
       filler - small white areas enclosed at the sides (e.g. inside the ear), painted with the
                skin colour next to them, so no studio blue shows through
-    The blouse, the whites of the eyes and the earrings are in the middle or tiny and stay as they are."""
+    The blouse, the whites of the eyes and the earrings are in the middle or tiny and stay as they are.
+    `white`: how light a pixel must be to count as background. A caster in a light jacket needs a
+    higher value (video.avatar.casters.<name>.cutout_white), or her shoulders are cut out too."""
     import numpy as np
 
     rgb = np.asarray(im.convert("RGB"))
     a = rgb.astype(np.int16)
-    near = (a.min(axis=2) > 218) & ((a.max(axis=2) - a.min(axis=2)) < 16)
+    near = (a.min(axis=2) > white) & ((a.max(axis=2) - a.min(axis=2)) < 16)
     m = Image.fromarray((near * 255).astype(np.uint8), "L").copy()  # copy: fromarray memory is read-only
     w, h = m.size
     for p in [(x, 0) for x in range(0, w, 4)] + [(0, y) for y in range(0, h, 4)] + [(w - 1, y) for y in range(0, h, 4)]:
@@ -199,7 +202,7 @@ def load_sprites() -> dict[tuple[str, str], Image.Image]:
     """{(eyes, mouth): the studio set with the caster in it}; mouth is "closed" or vowel+level."""
     files = sorted(SPRITES.glob("*_*.png"))
     first = Image.open(next(f for f in files if f.stem == "open_closed")).convert("RGB")
-    alpha, filler = cutout_alpha(first)  # same for all sprites: only the mouth and eyes differ
+    alpha, filler = cutout_alpha(first, AV.get("cutout_white", 218))  # same for all sprites: only the mouth and eyes differ
     size = (round(first.width * SCALE), round(first.height * SCALE))
     alpha = alpha.resize(size, Image.LANCZOS)
     filler = filler.resize(size, Image.LANCZOS)
@@ -426,7 +429,17 @@ def main() -> None:
     date = sys.argv[sys.argv.index("--post") + 1]
     post = mv.read_post(mv.POSTS / f"{date}.md")
     post["slug"] = date
-    script = mv.with_fixed_ending(mv.mock_script(post) if use_mock else mv.write_script(post), "shorts_narration")
+    saved = mv.ROOT / "data" / "videos" / f"{date}.json"
+    if "--saved" in sys.argv and saved.exists():  # the script already used for that day's Short
+        script = json.loads(saved.read_text(encoding="utf-8"))
+        # the saved file keeps only heading + narration: rebuild the rest (slide bullets are left out)
+        sl = script["slides"]
+        for i, x in enumerate(sl):
+            x["kind"] = "opening" if i == 0 else "ending" if i == len(sl) - 1 else "news"
+            x.setdefault("label", "労働ニュース" if i == 0 else "")
+            x.setdefault("points", [y["heading"] for y in sl[1:-1]] if i == 0 else [])
+    else:
+        script = mv.with_fixed_ending(mv.mock_script(post) if use_mock else mv.write_script(post), "shorts_narration")
     mp4 = mv.OUT / f"test-avatar-{date}.mp4"
     t, captions = render(script, post["date"], mp4, use_mock)
     print(f"made {mp4.relative_to(mv.ROOT)}: {t:.0f} sec, {len(captions)} sentences")

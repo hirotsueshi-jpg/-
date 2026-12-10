@@ -58,7 +58,7 @@ def caster_sprites() -> dict[tuple[str, str], Image.Image]:
     """The caster cut out of her white background (RGBA), sized for the right side of the screen."""
     files = sorted(av.SPRITES.glob("*_*.png"))
     first = Image.open(next(f for f in files if f.stem == "open_closed")).convert("RGB")
-    alpha, filler = av.cutout_alpha(first)
+    alpha, filler = av.cutout_alpha(first, av.AV.get("cutout_white", 218))
     size = (round(first.width * CASTER_SCALE), round(first.height * CASTER_SCALE))
     alpha, filler = alpha.resize(size, Image.LANCZOS), filler.resize(size, Image.LANCZOS)
     out = {}

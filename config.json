@@ -60,7 +60,28 @@
       "speaker": "四国めたん",
       "style": "ノーマル",
       "speed": 1.2,
-      "credit": "VOICEVOX:四国めたん"
+      "credit": "VOICEVOX:四国めたん",
+      "caster": "rotation",
+      "casters": {
+        "caster1": {
+          "sprites": "assets/avatar",
+          "speaker": "四国めたん",
+          "style": "ノーマル",
+          "credit": "VOICEVOX:四国めたん"
+        },
+        "caster2": {
+          "sprites": "assets/avatar2",
+          "speaker": "冥鳴ひまり",
+          "style": "ノーマル",
+          "credit": "VOICEVOX:冥鳴ひまり",
+          "cutout_white": 246
+        }
+      },
+      "rotation": [
+        "caster2",
+        "caster1"
+      ],
+      "rotation_start": "2026-12-11"
     },
     "format": "avatar",
     "readings": {
