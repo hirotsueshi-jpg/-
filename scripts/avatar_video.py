@@ -29,8 +29,8 @@ import make_video as mv  # noqa: E402
 
 W, H = 1080, 1920
 FPS = 30
-AV = mv.VCFG.get("avatar", {})
-SPRITES = mv.ROOT / "assets" / "avatar"
+AV = mv.avatar_cfg()
+SPRITES = mv.ROOT / AV.get("sprites", "assets/avatar")  # each caster has her own folder of sprites
 # The caster sits in a white frame with the same margin on every side, centred in the space
 # between the subtitles (they end at y=1038 at most) and the bottom of the screen.
 CAPTION_BOTTOM = 1038

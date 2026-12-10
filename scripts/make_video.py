@@ -32,6 +32,14 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG = json.loads((ROOT / "config.json").read_text(encoding="utf-8"))
 VCFG = CONFIG.get("video", {})
+
+
+def avatar_cfg() -> dict:
+    """The caster's settings: video.avatar, with the chosen caster's own settings
+    (video.avatar.casters[video.avatar.caster]: sprites folder, voice, credit) on top."""
+    base = dict(VCFG.get("avatar") or {})
+    casters = base.pop("casters", {})
+    return {**base, **casters.get(base.get("caster") or "", {})}
 POSTS = ROOT / "posts"
 VIDEO_DATA = ROOT / "data" / "videos"
 OUT = ROOT / "build" / "video"
@@ -427,7 +435,7 @@ def make(post: dict, use_mock: bool) -> None:
 
     # utm_* tells the site's access counter (GoatCounter) that the visitor came from this Short
     url = f"{CONFIG['base_url'].rstrip('/')}/{slug}.html?utm_source=youtube&utm_medium=shorts&utm_campaign={slug}"
-    credit = (VCFG.get("avatar") or {}).get("credit", "") if avatar else VCFG.get("credit", "")
+    credit = avatar_cfg().get("credit", "") if avatar else VCFG.get("credit", "")
     description = f"{script['youtube_summary']}\n\n▼記事と出典はこちら\n{url}\n\n{CONFIG['site_description']}\n"
     if credit:
         description += f"\n音声: {credit}\n"

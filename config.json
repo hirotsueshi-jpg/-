@@ -60,7 +60,22 @@
       "speaker": "四国めたん",
       "style": "ノーマル",
       "speed": 1.2,
-      "credit": "VOICEVOX:四国めたん"
+      "credit": "VOICEVOX:四国めたん",
+      "caster": "caster2",
+      "casters": {
+        "caster1": {
+          "sprites": "assets/avatar",
+          "speaker": "四国めたん",
+          "style": "ノーマル",
+          "credit": "VOICEVOX:四国めたん"
+        },
+        "caster2": {
+          "sprites": "assets/avatar2",
+          "speaker": "冥鳴ひまり",
+          "style": "ノーマル",
+          "credit": "VOICEVOX:冥鳴ひまり"
+        }
+      }
     },
     "format": "avatar",
     "readings": {
