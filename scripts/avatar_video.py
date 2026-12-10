@@ -109,7 +109,7 @@ def guessed_mouth(text: str, dur: float) -> list[tuple[float, float, str]]:
 
 # ---------- drawing ----------
 
-def cutout_alpha(im: Image.Image) -> tuple[Image.Image, Image.Image]:
+def cutout_alpha(im: Image.Image, white: int = 218) -> tuple[Image.Image, Image.Image]:
     """Cut the caster out of the picture's white background.
 
     Returns (alpha, filler):
@@ -117,12 +117,14 @@ def cutout_alpha(im: Image.Image) -> tuple[Image.Image, Image.Image]:
                large white gaps enclosed by hair at the far left/right
       filler - small white areas enclosed at the sides (e.g. inside the ear), painted with the
                skin colour next to them, so no studio blue shows through
-    The blouse, the whites of the eyes and the earrings are in the middle or tiny and stay as they are."""
+    The blouse, the whites of the eyes and the earrings are in the middle or tiny and stay as they are.
+    `white`: how light a pixel must be to count as background. A caster in a light jacket needs a
+    higher value (video.avatar.casters.<name>.cutout_white), or her shoulders are cut out too."""
     import numpy as np
 
     rgb = np.asarray(im.convert("RGB"))
     a = rgb.astype(np.int16)
-    near = (a.min(axis=2) > 218) & ((a.max(axis=2) - a.min(axis=2)) < 16)
+    near = (a.min(axis=2) > white) & ((a.max(axis=2) - a.min(axis=2)) < 16)
     m = Image.fromarray((near * 255).astype(np.uint8), "L").copy()  # copy: fromarray memory is read-only
     w, h = m.size
     for p in [(x, 0) for x in range(0, w, 4)] + [(0, y) for y in range(0, h, 4)] + [(w - 1, y) for y in range(0, h, 4)]:
@@ -200,7 +202,7 @@ def load_sprites() -> dict[tuple[str, str], Image.Image]:
     """{(eyes, mouth): the studio set with the caster in it}; mouth is "closed" or vowel+level."""
     files = sorted(SPRITES.glob("*_*.png"))
     first = Image.open(next(f for f in files if f.stem == "open_closed")).convert("RGB")
-    alpha, filler = cutout_alpha(first)  # same for all sprites: only the mouth and eyes differ
+    alpha, filler = cutout_alpha(first, AV.get("cutout_white", 218))  # same for all sprites: only the mouth and eyes differ
     size = (round(first.width * SCALE), round(first.height * SCALE))
     alpha = alpha.resize(size, Image.LANCZOS)
     filler = filler.resize(size, Image.LANCZOS)

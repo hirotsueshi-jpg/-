@@ -36,10 +36,21 @@ VCFG = CONFIG.get("video", {})
 
 def avatar_cfg() -> dict:
     """The caster's settings: video.avatar, with the chosen caster's own settings
-    (video.avatar.casters[video.avatar.caster]: sprites folder, voice, credit) on top."""
+    (video.avatar.casters[<name>]: sprites folder, voice, credit) on top.
+
+    video.avatar.caster names the caster, or is "rotation": then the casters in
+    video.avatar.rotation take turns day by day (Japan time), starting on rotation_start.
+    The CASTER environment variable overrides both (for trial videos)."""
+    import datetime as _dt
+
     base = dict(VCFG.get("avatar") or {})
     casters = base.pop("casters", {})
-    return {**base, **casters.get(base.get("caster") or "", {})}
+    name = os.environ.get("CASTER") or base.get("caster") or ""
+    if name == "rotation" and base.get("rotation"):
+        start = _dt.date.fromisoformat(base.get("rotation_start", "2026-01-01"))
+        today = _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=9))).date()
+        name = base["rotation"][(today - start).days % len(base["rotation"])]
+    return {**base, **casters.get(name, {}), "caster": name}
 POSTS = ROOT / "posts"
 VIDEO_DATA = ROOT / "data" / "videos"
 OUT = ROOT / "build" / "video"

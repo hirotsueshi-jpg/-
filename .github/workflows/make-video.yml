@@ -24,6 +24,10 @@ on:
         description: "【試作】女の子のキャスターが話す動画を、この日付の記事で作る（YouTubeには上げない）。例: 2026-12-02"
         required: false
         default: ""
+      caster:
+        description: "【試作】キャスターを指定する（例: caster2）。空なら日替わりの担当"
+        required: false
+        default: ""
       note:
         description: "台本への指示（例: ニュースの順番を 1.裁量労働制 2.JAM 3.最低賃金 にする）"
         required: false
@@ -76,6 +80,7 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           DATE: ${{ inputs.test_avatar }}
+          CASTER: ${{ inputs.caster }}
         run: |
           [[ "$DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}(-[a-z0-9-]+)?$ ]] || { echo "日付の形式が違います: $DATE"; exit 1; }
           python scripts/avatar_video.py --post "$DATE" --saved

@@ -13,11 +13,12 @@ The chart has one opening per vowel. Levels 1-4 are made from it by squashing th
 vertically (from the upper lip down), so quiet syllables open the mouth less.
 
 Writes assets/avatar2/<eyes>_<mouth>.png (eyes: open | closed, mouth: closed | a1..o5),
-in the same layout as assets/avatar (738x900, head at the top, white background).
+in the same layout as assets/avatar (900 high, head at the top, white background), but wider so her shoulders fit.
 
   python scripts/avatar/build_caster2.py
 """
 
+import json
 from pathlib import Path
 
 import numpy as np
@@ -33,8 +34,8 @@ MOUTH_C = (768, 468)
 MOUTH_BOX = (712, 436, 824, 512)          # area replaced by the chart mouth
 EYE_BOXES = [(608, 280, 732, 388), (788, 280, 912, 388)]  # areas replaced when blinking
 # what goes into the sprite: head at the top, shoulders at the bottom, same 738x900 as caster 1
-CROP = (484, 0, 1052, 692)
-OUT_SIZE = (738, 900)
+CROP = (372, 0, 1164, 692)
+OUT_SIZE = (1030, 900)
 
 # --- chart.png cells (x0, y0, x1, y1): the faces under the labels ---
 COLS = [(28, 330), (335, 637), (640, 942), (945, 1247), (1250, 1536)]
@@ -106,6 +107,44 @@ def squash_mouth(layer: Image.Image, f: float) -> Image.Image:
     return out
 
 
+def skin_colour(img: Image.Image) -> np.ndarray:
+    """Plain skin around the mouth (median of light, warm pixels in a ring around it)."""
+    a = arr(img)
+    x0, y0, x1, y1 = MOUTH_BOX
+    ring = np.concatenate([a[y0 - 20:y1 + 20, x0 - 30:x0 - 8].reshape(-1, 3), a[y0 - 20:y1 + 20, x1 + 8:x1 + 30].reshape(-1, 3)])
+    ok = ring[(ring[:, 0] > 225) & (ring[:, 0] - ring[:, 2] > 10)]
+    return np.median(ok if len(ok) else ring, axis=0)
+
+
+def mouth_blob(img: Image.Image, skin: np.ndarray, grow: int = 3) -> Image.Image:
+    """Soft mask of the mouth itself: the pixels that are not skin and are connected to the
+    middle of the mouth. Faint lines that are not connected to it (chin creases, dimples)
+    are left out, so they never flash under the mouth."""
+    x0, y0, x1, y1 = MOUTH_BOX
+    a = arr(img)
+    d = np.sqrt(((a - skin) ** 2).sum(axis=2))
+    box = np.zeros(d.shape, bool)
+    box[y0 - 6:y1 + 10, x0 - 14:x1 + 14] = True
+    m = Image.fromarray(((d > 28) & box).astype(np.uint8) * 255, "L")
+    # seed: the non-skin pixel nearest the mouth centre
+    ys, xs = np.nonzero(np.asarray(m) == 255)
+    if not len(ys):
+        return Image.new("L", img.size, 0)
+    k = np.argmin((xs - MOUTH_C[0]) ** 2 + (ys - MOUTH_C[1]) ** 2)
+    m = m.copy()
+    ImageDraw.floodfill(m, (int(xs[k]), int(ys[k])), 128)
+    blob = Image.fromarray((np.asarray(m) == 128).astype(np.uint8) * 255, "L")
+    return blob.filter(ImageFilter.MaxFilter(2 * grow + 1)).filter(ImageFilter.GaussianBlur(1.5))
+
+
+def mouthless(base: Image.Image, skin: np.ndarray) -> Image.Image:
+    """The portrait with its own (smiling) mouth painted over with skin."""
+    blob = mouth_blob(base, skin, grow=4).filter(ImageFilter.GaussianBlur(2))
+    out = base.copy()
+    out.paste(Image.new("RGB", base.size, tuple(int(v) for v in skin)), (0, 0), blob)
+    return out
+
+
 def main() -> None:
     base = Image.open(SRC / "base.png").convert("RGB")
     chart = Image.open(SRC / "chart.png").convert("RGB")
@@ -114,20 +153,27 @@ def main() -> None:
     s_guess = (EYE_R[0] - EYE_L[0]) / (216 - 125)
     mouths = {"closed": base}
     fits = {}
+    skin = skin_colour(base)
+    blank = mouthless(base, skin)
+    cache = SRC / "fits.json"  # alignment takes minutes: keep the result
+    saved = json.loads(cache.read_text()) if cache.exists() else {}
     for i, v in enumerate(VOWELS):
         cx0, cx1 = COLS[i]
         cell = chart.crop((cx0, TOP[0], cx1, TOP[1]))
         ex = 125 + (LABEL_X[i] - LABEL_X[0]) - cx0  # left eye x inside the cell
         guess = (s_guess, EYE_L[0] - s_guess * ex, EYE_L[1] - s_guess * (232 - TOP[0]))
-        d, s, tx, ty = align(base, cell, guess, use_eyes=True)
+        d, s, tx, ty = saved[v] if v in saved else align(base, cell, guess, use_eyes=True)
         fits[v] = (s, tx, ty)
+        saved[v] = (d, s, tx, ty)
         print(f"mouth {v}: scale {s:.2f} at {tx:.0f},{ty:.0f} (diff {d:.1f})", flush=True)
         layer = place(cell, s, tx, ty, base.size)
-        full = base.copy()
+        full = blank.copy()
         full.paste(layer, (0, 0), ellipse_mask(base.size, MOUTH_BOX, 7))
         for k, f in enumerate(LEVELS, 1):
-            mouths[f"{v}{k}"] = base.copy()
-            mouths[f"{v}{k}"].paste(squash_mouth(full, f), (0, 0), ellipse_mask(base.size, MOUTH_BOX, 7))
+            sq = squash_mouth(full, f)
+            img = blank.copy()
+            img.paste(sq, (0, 0), mouth_blob(sq, skin))  # only the mouth, not stray lines around it
+            mouths[f"{v}{k}"] = img
 
     # blinking: the 目閉じ cell, aligned with the average scale of the vowel cells
     cx0, cx1 = COLS[4]
@@ -136,7 +182,9 @@ def main() -> None:
     s_o, tx_o, ty_o = fits["o"]
     # the cells sit at the same place under their labels, so start from the お cell's fit
     guess = (s_avg, tx_o, ty_o)
-    d, s, tx, ty = align(base, cell, guess, use_eyes=False)
+    d, s, tx, ty = saved["blink"] if "blink" in saved else align(base, cell, guess, use_eyes=False)
+    saved["blink"] = (d, s, tx, ty)
+    cache.write_text(json.dumps(saved))
     print(f"blink: scale {s:.2f} at {tx:.0f},{ty:.0f} (diff {d:.1f})", flush=True)
     blink = place(cell, s, tx, ty, base.size)
     eyes_mask = Image.new("L", base.size, 0)
