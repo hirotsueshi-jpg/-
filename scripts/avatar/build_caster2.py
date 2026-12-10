@@ -31,7 +31,11 @@ SRC = DIR / "source"
 # --- positions in base.png (1536x1024) ---
 EYE_L, EYE_R = (670, 338), (850, 338)
 MOUTH_C = (768, 468)
-MOUTH_BOX = (712, 436, 824, 512)          # area replaced by the chart mouth
+MOUTH_BOX = (712, 452, 824, 528)          # area replaced by the chart mouth
+# The chart face has its mouth closer to the nose than the portrait, so an open mouth placed
+# where the faces match sits too high. Move the chart mouths down so the upper lip starts at
+# the portrait's own (smiling) mouth line.
+MOUTH_SHIFT = 16
 EYE_BOXES = [(608, 280, 732, 388), (788, 280, 912, 388)]  # areas replaced when blinking
 # what goes into the sprite: head at the top, shoulders at the bottom, same 738x900 as caster 1
 CROP = (372, 0, 1164, 692)
@@ -166,7 +170,7 @@ def main() -> None:
         fits[v] = (s, tx, ty)
         saved[v] = (d, s, tx, ty)
         print(f"mouth {v}: scale {s:.2f} at {tx:.0f},{ty:.0f} (diff {d:.1f})", flush=True)
-        layer = place(cell, s, tx, ty, base.size)
+        layer = place(cell, s, tx, ty + MOUTH_SHIFT, base.size)
         full = blank.copy()
         full.paste(layer, (0, 0), ellipse_mask(base.size, MOUTH_BOX, 7))
         for k, f in enumerate(LEVELS, 1):
