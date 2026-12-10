@@ -430,6 +430,12 @@ def main() -> None:
     saved = mv.ROOT / "data" / "videos" / f"{date}.json"
     if "--saved" in sys.argv and saved.exists():  # the script already used for that day's Short
         script = json.loads(saved.read_text(encoding="utf-8"))
+        # the saved file keeps only heading + narration: rebuild the rest (slide bullets are left out)
+        sl = script["slides"]
+        for i, x in enumerate(sl):
+            x["kind"] = "opening" if i == 0 else "ending" if i == len(sl) - 1 else "news"
+            x.setdefault("label", "労働ニュース" if i == 0 else "")
+            x.setdefault("points", [y["heading"] for y in sl[1:-1]] if i == 0 else [])
     else:
         script = mv.with_fixed_ending(mv.mock_script(post) if use_mock else mv.write_script(post), "shorts_narration")
     mp4 = mv.OUT / f"test-avatar-{date}.mp4"
