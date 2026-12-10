@@ -78,7 +78,7 @@ jobs:
           DATE: ${{ inputs.test_avatar }}
         run: |
           [[ "$DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}(-[a-z0-9-]+)?$ ]] || { echo "日付の形式が違います: $DATE"; exit 1; }
-          python scripts/avatar_video.py --post "$DATE"
+          python scripts/avatar_video.py --post "$DATE" --saved
           tag="test-avatar-$(date +%Y%m%d%H%M)"
           gh release create "$tag" "build/video/test-avatar-$DATE.mp4" --prerelease --title "【試作】キャスター動画 $DATE" --notes "YouTube には上げていない試作です。"
           echo "動画: https://github.com/${{ github.repository }}/releases/download/$tag/test-avatar-$DATE.mp4" | tee -a "$GITHUB_STEP_SUMMARY"

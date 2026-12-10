@@ -10,6 +10,7 @@ Run on its own, it is a trial: it writes build/video/test-avatar-<date>.mp4 only
 
   python scripts/avatar_video.py --post 2026-12-02          # needs ANTHROPIC_API_KEY + VOICEVOX
   python scripts/avatar_video.py --post 2026-12-02 --mock   # no API / no TTS (silent, guessed mouth)
+  python scripts/avatar_video.py --post 2026-12-02 --saved  # reuse that day's saved script (data/videos/)
 """
 
 import json
@@ -426,7 +427,11 @@ def main() -> None:
     date = sys.argv[sys.argv.index("--post") + 1]
     post = mv.read_post(mv.POSTS / f"{date}.md")
     post["slug"] = date
-    script = mv.with_fixed_ending(mv.mock_script(post) if use_mock else mv.write_script(post), "shorts_narration")
+    saved = mv.ROOT / "data" / "videos" / f"{date}.json"
+    if "--saved" in sys.argv and saved.exists():  # the script already used for that day's Short
+        script = json.loads(saved.read_text(encoding="utf-8"))
+    else:
+        script = mv.with_fixed_ending(mv.mock_script(post) if use_mock else mv.write_script(post), "shorts_narration")
     mp4 = mv.OUT / f"test-avatar-{date}.mp4"
     t, captions = render(script, post["date"], mp4, use_mock)
     print(f"made {mp4.relative_to(mv.ROOT)}: {t:.0f} sec, {len(captions)} sentences")
