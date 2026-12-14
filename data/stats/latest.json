@@ -1,12 +1,145 @@
 {
-  "fetched": "2026-12-07 20:04",
+  "fetched": "2026-12-14 12:18",
   "channel": {
     "title": "★労働組合ニュースまとめ★",
-    "viewCount": 6357,
-    "subscriberCount": 8,
-    "videoCount": 11
+    "viewCount": 9524,
+    "subscriberCount": 9,
+    "videoCount": 19
   },
   "videos": [
+    {
+      "id": "SHyY6-3LZhg",
+      "title": "厚労省、10月実質賃金0.9%増 10か月連続プラス #Shorts",
+      "published": "2026-12-14T01:20:00Z",
+      "privacy": "public",
+      "length_sec": 52,
+      "kind": "short",
+      "views": 68,
+      "likes": 1,
+      "comments": 0
+    },
+    {
+      "id": "h9EUt8qdTRo",
+      "title": "【今週の労働ニュース】連勤は13日まで 審議会で労使一致、UAゼンセンはパート7%案 ほか",
+      "published": "2026-12-12T22:49:57Z",
+      "privacy": "public",
+      "length_sec": 361,
+      "kind": "long",
+      "views": 2,
+      "likes": 0,
+      "comments": 0
+    },
+    {
+      "id": "ygtnFSr0jQI",
+      "title": "年末年始の出勤、法定休日なら35%増し LIMO早見表 #Shorts",
+      "published": "2026-12-12T20:49:16Z",
+      "privacy": "public",
+      "length_sec": 55,
+      "kind": "short",
+      "views": 919,
+      "likes": 2,
+      "comments": 0
+    },
+    {
+      "id": "1C27inWXuQw",
+      "title": "アイデム調査 パート求人45%が最低賃金改定の影響 #Shorts",
+      "published": "2026-12-11T21:12:22Z",
+      "privacy": "public",
+      "length_sec": 57,
+      "kind": "short",
+      "views": 184,
+      "likes": 0,
+      "comments": 0,
+      "analytics": {
+        "views": 178,
+        "estimatedMinutesWatched": 9,
+        "averageViewDuration": 17,
+        "averageViewPercentage": 30.14,
+        "likes": 0,
+        "shares": 0,
+        "subscribersGained": 0
+      }
+    },
+    {
+      "id": "SwdTVNoilQw",
+      "title": "JAM、ベア月1.7万円以上の要求方針案 経団連指針も #Shorts #給料",
+      "published": "2026-12-10T22:09:22Z",
+      "privacy": "public",
+      "length_sec": 54,
+      "kind": "short",
+      "views": 259,
+      "likes": 3,
+      "comments": 0,
+      "analytics": {
+        "views": 265,
+        "estimatedMinutesWatched": 18,
+        "averageViewDuration": 25,
+        "averageViewPercentage": 46.33,
+        "likes": 3,
+        "shares": 0,
+        "subscribersGained": 0
+      }
+    },
+    {
+      "id": "t3rehO-XHT8",
+      "title": "連勤は13日まで？厚労省審議会で労使一致と報道 #Shorts #働き方",
+      "published": "2026-12-09T22:05:19Z",
+      "privacy": "public",
+      "length_sec": 55,
+      "kind": "short",
+      "views": 924,
+      "likes": 5,
+      "comments": 0,
+      "analytics": {
+        "views": 924,
+        "estimatedMinutesWatched": 237,
+        "averageViewDuration": 37,
+        "averageViewPercentage": 67.52,
+        "likes": 5,
+        "shares": 0,
+        "subscribersGained": 1
+      }
+    },
+    {
+      "id": "juX2YoyQX0I",
+      "title": "#給料 UAゼンセン執行部案 パート時給7%・正社員6% #Shorts　#賃金 #春闘　#賃上げ",
+      "published": "2026-12-08T21:53:41Z",
+      "privacy": "public",
+      "length_sec": 54,
+      "kind": "short",
+      "views": 58,
+      "likes": 1,
+      "comments": 0,
+      "analytics": {
+        "views": 56,
+        "estimatedMinutesWatched": 6,
+        "averageViewDuration": 21,
+        "averageViewPercentage": 39.42,
+        "likes": 1,
+        "shares": 0,
+        "subscribersGained": 0
+      }
+    },
+    {
+      "id": "CMAs6mKuTB4",
+      "title": "連合、2030年に賃金15%増の中期目標 #Shorts",
+      "published": "2026-12-07T22:25:51Z",
+      "privacy": "public",
+      "length_sec": 54,
+      "kind": "short",
+      "views": 47,
+      "likes": 1,
+      "comments": 0,
+      "analytics": {
+        "views": 47,
+        "estimatedMinutesWatched": 4,
+        "averageViewDuration": 22,
+        "averageViewPercentage": 42.05,
+        "likes": 1,
+        "shares": 0,
+        "subscribersGained": 0
+      }
+    },
     {
       "id": "r_FRoEi1SxI",
       "title": "NEC労組系団体、26年10月も議員会館でパーティー #Shorts",
@@ -14,9 +147,18 @@
       "privacy": "public",
       "length_sec": 53,
       "kind": "short",
-      "views": 170,
-      "likes": 0,
-      "comments": 0
+      "views": 646,
+      "likes": 1,
+      "comments": 0,
+      "analytics": {
+        "views": 645,
+        "estimatedMinutesWatched": 81,
+        "averageViewDuration": 22,
+        "averageViewPercentage": 41.88,
+        "likes": 1,
+        "shares": 0,
+        "subscribersGained": 0
+      }
     },
     {
       "id": "b_hPwb4EMeM",
@@ -25,9 +167,18 @@
       "privacy": "public",
       "length_sec": 338,
       "kind": "long",
-      "views": 2,
+      "views": 3,
       "likes": 0,
-      "comments": 0
+      "comments": 0,
+      "analytics": {
+        "views": 3,
+        "estimatedMinutesWatched": 5,
+        "averageViewDuration": 161,
+        "averageViewPercentage": 47.81,
+        "likes": 0,
+        "shares": 0,
+        "subscribersGained": 0
+      }
     },
     {
       "id": "4G9c-zuVmNw",
@@ -37,8 +188,17 @@
       "length_sec": 56,
       "kind": "short",
       "views": 978,
-      "likes": 2,
-      "comments": 0
+      "likes": 3,
+      "comments": 0,
+      "analytics": {
+        "views": 978,
+        "estimatedMinutesWatched": 128,
+        "averageViewDuration": 20,
+        "averageViewPercentage": 36.14,
+        "likes": 3,
+        "shares": 0,
+        "subscribersGained": 0
+      }
     },
     {
       "id": "AU_sxFWa38Q",
@@ -47,15 +207,15 @@
       "privacy": "public",
       "length_sec": 55,
       "kind": "short",
-      "views": 325,
-      "likes": 0,
+      "views": 324,
+      "likes": 1,
       "comments": 0,
       "analytics": {
-        "views": 3,
-        "estimatedMinutesWatched": 1,
-        "averageViewDuration": 51,
-        "averageViewPercentage": 93.91,
-        "likes": 0,
+        "views": 324,
+        "estimatedMinutesWatched": 20,
+        "averageViewDuration": 18,
+        "averageViewPercentage": 33.49,
+        "likes": 1,
         "shares": 0,
         "subscribersGained": 0
       }
@@ -67,14 +227,14 @@
       "privacy": "public",
       "length_sec": 55,
       "kind": "short",
-      "views": 1055,
+      "views": 1067,
       "likes": 2,
       "comments": 0,
       "analytics": {
-        "views": 758,
-        "estimatedMinutesWatched": 56,
-        "averageViewDuration": 17,
-        "averageViewPercentage": 32.27,
+        "views": 1067,
+        "estimatedMinutesWatched": 75,
+        "averageViewDuration": 16,
+        "averageViewPercentage": 29.25,
         "likes": 2,
         "shares": 2,
         "subscribersGained": 0
@@ -87,7 +247,7 @@
       "privacy": "public",
       "length_sec": 47,
       "kind": "long",
-      "views": 4,
+      "views": 5,
       "likes": 0,
       "comments": 0,
       "analytics": {
@@ -127,14 +287,14 @@
       "privacy": "public",
       "length_sec": 55,
       "kind": "short",
-      "views": 1101,
+      "views": 1106,
       "likes": 4,
       "comments": 0,
       "analytics": {
-        "views": 1103,
-        "estimatedMinutesWatched": 119,
+        "views": 1106,
+        "estimatedMinutesWatched": 120,
         "averageViewDuration": 20,
-        "averageViewPercentage": 36.54,
+        "averageViewPercentage": 36.75,
         "likes": 4,
         "shares": 2,
         "subscribersGained": 0
@@ -147,11 +307,11 @@
       "privacy": "public",
       "length_sec": 53,
       "kind": "short",
-      "views": 800,
+      "views": 801,
       "likes": 3,
       "comments": 0,
       "analytics": {
-        "views": 799,
+        "views": 801,
         "estimatedMinutesWatched": 68,
         "averageViewDuration": 15,
         "averageViewPercentage": 28.6,
@@ -167,14 +327,14 @@
       "privacy": "public",
       "length_sec": 54,
       "kind": "short",
-      "views": 1107,
+      "views": 1108,
       "likes": 4,
       "comments": 0,
       "analytics": {
-        "views": 1107,
-        "estimatedMinutesWatched": 229,
+        "views": 1108,
+        "estimatedMinutesWatched": 230,
         "averageViewDuration": 37,
-        "averageViewPercentage": 68.73,
+        "averageViewPercentage": 68.54,
         "likes": 4,
         "shares": 0,
         "subscribersGained": 0
@@ -191,10 +351,10 @@
       "likes": 2,
       "comments": 0,
       "analytics": {
-        "views": 72,
-        "estimatedMinutesWatched": 10,
+        "views": 73,
+        "estimatedMinutesWatched": 11,
         "averageViewDuration": 16,
-        "averageViewPercentage": 31.069999999999997,
+        "averageViewPercentage": 30.769999999999996,
         "likes": 2,
         "shares": 5,
         "subscribersGained": 0
@@ -247,14 +407,14 @@
       "privacy": "public",
       "length_sec": 51,
       "kind": "long",
-      "views": 1009,
+      "views": 1011,
       "likes": 7,
       "comments": 0,
       "analytics": {
-        "views": 1008,
-        "estimatedMinutesWatched": 226,
+        "views": 1011,
+        "estimatedMinutesWatched": 227,
         "averageViewDuration": 42,
-        "averageViewPercentage": 83.43,
+        "averageViewPercentage": 83.15,
         "likes": 7,
         "shares": 3,
         "subscribersGained": 0
@@ -282,13 +442,55 @@
     },
     {
       "day": "2026-12-03",
-      "views": 1222,
+      "views": 1218,
       "subscribersGained": 0,
       "subscribersLost": 0
     },
     {
       "day": "2026-12-04",
-      "views": 569,
+      "views": 561,
+      "subscribersGained": 0,
+      "subscribersLost": 0
+    },
+    {
+      "day": "2026-12-05",
+      "views": 1397,
+      "subscribersGained": 0,
+      "subscribersLost": 0
+    },
+    {
+      "day": "2026-12-06",
+      "views": 342,
+      "subscribersGained": 0,
+      "subscribersLost": 0
+    },
+    {
+      "day": "2026-12-07",
+      "views": 249,
+      "subscribersGained": 0,
+      "subscribersLost": 0
+    },
+    {
+      "day": "2026-12-08",
+      "views": 336,
+      "subscribersGained": 0,
+      "subscribersLost": 0
+    },
+    {
+      "day": "2026-12-09",
+      "views": 271,
+      "subscribersGained": 1,
+      "subscribersLost": 0
+    },
+    {
+      "day": "2026-12-10",
+      "views": 740,
+      "subscribersGained": 0,
+      "subscribersLost": 0
+    },
+    {
+      "day": "2026-12-11",
+      "views": 413,
       "subscribersGained": 0,
       "subscribersLost": 0
     }
@@ -296,27 +498,27 @@
   "by_source": [
     {
       "insightTrafficSourceType": "SHORTS",
-      "views": 5100
+      "views": 8656
     },
     {
       "insightTrafficSourceType": "YT_CHANNEL",
-      "views": 129
+      "views": 171
     },
     {
       "insightTrafficSourceType": "YT_OTHER_PAGE",
-      "views": 99
+      "views": 151
     },
     {
       "insightTrafficSourceType": "YT_SEARCH",
-      "views": 55
+      "views": 135
     },
     {
       "insightTrafficSourceType": "EXT_URL",
-      "views": 48
+      "views": 49
     },
     {
       "insightTrafficSourceType": "PLAYLIST",
-      "views": 14
+      "views": 17
     },
     {
       "insightTrafficSourceType": "SUBSCRIBER",
