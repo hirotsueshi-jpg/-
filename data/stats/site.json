@@ -1,12 +1,10 @@
 {
-  "fetched": "2026-12-21 12:18",
+  "fetched": "2026-12-21 17:56",
   "periods": {
     "7日": {
       "start": "2026-12-14",
       "end": "2026-12-21",
-      "errors": [
-        "stats/total: HTTPError: HTTP Error 404: Not Found"
-      ],
+      "total": 37,
       "pages": [
         {
           "name": "/-/2026-12-16.html",
@@ -37,6 +35,10 @@
           "count": 4
         },
         {
+          "name": "/-/2026-12-21.html",
+          "count": 2
+        },
+        {
           "name": "/-/2026-12-13.html",
           "count": 1
         },
@@ -48,7 +50,7 @@
       "referrers": [
         {
           "name": "YouTube",
-          "count": 24
+          "count": 26
         },
         {
           "name": "x",
@@ -81,6 +83,10 @@
           "count": 2
         },
         {
+          "name": "2026-12-21",
+          "count": 2
+        },
+        {
           "name": "2026-12-19",
           "count": 1
         }
@@ -89,7 +95,7 @@
     "28日": {
       "start": "2026-11-23",
       "end": "2026-12-21",
-      "total": 67,
+      "total": 69,
       "pages": [
         {
           "name": "/-/2026-12-16.html",
@@ -144,6 +150,10 @@
           "count": 4
         },
         {
+          "name": "/-/2026-12-21.html",
+          "count": 2
+        },
+        {
           "name": "/-/2026-12-07.html",
           "count": 2
         },
@@ -155,7 +165,7 @@
       "referrers": [
         {
           "name": "YouTube",
-          "count": 50
+          "count": 52
         },
         {
           "name": "x",
@@ -213,6 +223,10 @@
         },
         {
           "name": "2026-12-20",
+          "count": 2
+        },
+        {
+          "name": "2026-12-21",
           "count": 2
         },
         {

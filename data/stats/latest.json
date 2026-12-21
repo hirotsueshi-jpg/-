@@ -1,12 +1,23 @@
 {
-  "fetched": "2026-12-21 12:18",
+  "fetched": "2026-12-21 17:56",
   "channel": {
     "title": "★労働組合ニュースまとめ★",
     "viewCount": 11475,
     "subscriberCount": 11,
-    "videoCount": 26
+    "videoCount": 27
   },
   "videos": [
+    {
+      "id": "WH6lXaNYGm8",
+      "title": "残業代の請求期限3年は違憲？岡山の男性が提訴 #Shorts",
+      "published": "2026-12-21T08:56:07Z",
+      "privacy": "public",
+      "length_sec": 56,
+      "kind": "short",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
     {
       "id": "x70Glo4EWiM",
       "title": "【今週の労働ニュース】食料品の消費税1%法が成立、自動車総連はベア月1万5千円以上の方針",
@@ -25,7 +36,7 @@
       "privacy": "public",
       "length_sec": 55,
       "kind": "short",
-      "views": 599,
+      "views": 604,
       "likes": 1,
       "comments": 1
     },
@@ -156,7 +167,7 @@
       "privacy": "public",
       "length_sec": 361,
       "kind": "long",
-      "views": 4,
+      "views": 5,
       "likes": 0,
       "comments": 0,
       "analytics": {
@@ -316,7 +327,7 @@
       "privacy": "public",
       "length_sec": 338,
       "kind": "long",
-      "views": 3,
+      "views": 4,
       "likes": 0,
       "comments": 0,
       "analytics": {
@@ -689,7 +700,7 @@
   "by_source": [
     {
       "insightTrafficSourceType": "SHORTS",
-      "views": 10842
+      "views": 10836
     },
     {
       "insightTrafficSourceType": "YT_SEARCH",
