@@ -1,12 +1,23 @@
 {
-  "fetched": "2026-12-21 17:56",
+  "fetched": "2026-12-22 17:58",
   "channel": {
     "title": "★労働組合ニュースまとめ★",
-    "viewCount": 11475,
+    "viewCount": 11545,
     "subscriberCount": 11,
-    "videoCount": 27
+    "videoCount": 28
   },
   "videos": [
+    {
+      "id": "AFyw1YLarPM",
+      "title": "基本給は物価に負けず上がる？首相が政労使会議で要請 #Shorts",
+      "published": "2026-12-22T08:57:49Z",
+      "privacy": "public",
+      "length_sec": 55,
+      "kind": "short",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
     {
       "id": "WH6lXaNYGm8",
       "title": "残業代の請求期限3年は違憲？岡山の男性が提訴 #Shorts",
@@ -14,7 +25,7 @@
       "privacy": "public",
       "length_sec": 56,
       "kind": "short",
-      "views": 0,
+      "views": 37,
       "likes": 0,
       "comments": 0
     },
@@ -27,7 +38,16 @@
       "kind": "long",
       "views": 3,
       "likes": 0,
-      "comments": 0
+      "comments": 0,
+      "analytics": {
+        "views": 3,
+        "estimatedMinutesWatched": 2,
+        "averageViewDuration": 173,
+        "averageViewPercentage": 49.22,
+        "likes": 0,
+        "shares": 0,
+        "subscribersGained": 0
+      }
     },
     {
       "id": "yVPhwnU3edg",
@@ -36,9 +56,18 @@
       "privacy": "public",
       "length_sec": 55,
       "kind": "short",
-      "views": 604,
-      "likes": 1,
-      "comments": 1
+      "views": 616,
+      "likes": 2,
+      "comments": 1,
+      "analytics": {
+        "views": 408,
+        "estimatedMinutesWatched": 38,
+        "averageViewDuration": 18,
+        "averageViewPercentage": 34.39,
+        "likes": 1,
+        "shares": 0,
+        "subscribersGained": 0
+      }
     },
     {
       "id": "zgXbHd9nINQ",
@@ -47,8 +76,8 @@
       "privacy": "public",
       "length_sec": 52,
       "kind": "short",
-      "views": 180,
-      "likes": 0,
+      "views": 186,
+      "likes": 1,
       "comments": 0,
       "analytics": {
         "views": 182,
@@ -71,10 +100,10 @@
       "likes": 0,
       "comments": 0,
       "analytics": {
-        "views": 59,
+        "views": 68,
         "estimatedMinutesWatched": 2,
         "averageViewDuration": 10,
-        "averageViewPercentage": 19.31,
+        "averageViewPercentage": 19.8,
         "likes": 0,
         "shares": 0,
         "subscribersGained": 0
@@ -91,7 +120,7 @@
       "likes": 0,
       "comments": 0,
       "analytics": {
-        "views": 68,
+        "views": 69,
         "estimatedMinutesWatched": 2,
         "averageViewDuration": 6,
         "averageViewPercentage": 12.9,
@@ -107,11 +136,11 @@
       "privacy": "public",
       "length_sec": 52,
       "kind": "short",
-      "views": 425,
+      "views": 426,
       "likes": 0,
       "comments": 0,
       "analytics": {
-        "views": 424,
+        "views": 425,
         "estimatedMinutesWatched": 55,
         "averageViewDuration": 22,
         "averageViewPercentage": 42.84,
@@ -211,10 +240,10 @@
       "likes": 0,
       "comments": 0,
       "analytics": {
-        "views": 182,
+        "views": 183,
         "estimatedMinutesWatched": 10,
         "averageViewDuration": 18,
-        "averageViewPercentage": 31.86,
+        "averageViewPercentage": 32.74,
         "likes": 0,
         "shares": 0,
         "subscribersGained": 0
@@ -231,7 +260,7 @@
       "likes": 3,
       "comments": 0,
       "analytics": {
-        "views": 262,
+        "views": 263,
         "estimatedMinutesWatched": 19,
         "averageViewDuration": 24,
         "averageViewPercentage": 46.18,
@@ -267,7 +296,7 @@
       "privacy": "public",
       "length_sec": 54,
       "kind": "short",
-      "views": 62,
+      "views": 63,
       "likes": 1,
       "comments": 0,
       "analytics": {
@@ -307,7 +336,7 @@
       "privacy": "public",
       "length_sec": 53,
       "kind": "short",
-      "views": 649,
+      "views": 650,
       "likes": 1,
       "comments": 0,
       "analytics": {
@@ -367,7 +396,7 @@
       "privacy": "public",
       "length_sec": 55,
       "kind": "short",
-      "views": 324,
+      "views": 325,
       "likes": 1,
       "comments": 0,
       "analytics": {
@@ -686,7 +715,7 @@
     },
     {
       "day": "2026-12-17",
-      "views": 130,
+      "views": 124,
       "subscribersGained": 1,
       "subscribersLost": 0
     },
@@ -695,24 +724,30 @@
       "views": 185,
       "subscribersGained": 0,
       "subscribersLost": 0
+    },
+    {
+      "day": "2026-12-19",
+      "views": 430,
+      "subscribersGained": 0,
+      "subscribersLost": 0
     }
   ],
   "by_source": [
     {
       "insightTrafficSourceType": "SHORTS",
-      "views": 10836
+      "views": 11252
     },
     {
       "insightTrafficSourceType": "YT_SEARCH",
-      "views": 187
+      "views": 195
+    },
+    {
+      "insightTrafficSourceType": "YT_OTHER_PAGE",
+      "views": 183
     },
     {
       "insightTrafficSourceType": "YT_CHANNEL",
       "views": 181
-    },
-    {
-      "insightTrafficSourceType": "YT_OTHER_PAGE",
-      "views": 180
     },
     {
       "insightTrafficSourceType": "EXT_URL",
@@ -729,6 +764,10 @@
     {
       "insightTrafficSourceType": "SHORTS_CONTENT_LINKS",
       "views": 3
+    },
+    {
+      "insightTrafficSourceType": "NOTIFICATION",
+      "views": 2
     },
     {
       "insightTrafficSourceType": "NO_LINK_OTHER",
