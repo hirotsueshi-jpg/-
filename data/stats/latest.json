@@ -1,12 +1,23 @@
 {
-  "fetched": "2026-12-22 17:58",
+  "fetched": "2026-12-23 17:56",
   "channel": {
     "title": "★労働組合ニュースまとめ★",
-    "viewCount": 11545,
+    "viewCount": 11654,
     "subscriberCount": 11,
-    "videoCount": 28
+    "videoCount": 29
   },
   "videos": [
+    {
+      "id": "FByarl2XvGc",
+      "title": "月給30万なら1.5〜1.8万円 連合の賃上げ目安 #Shorts",
+      "published": "2026-12-23T08:55:45Z",
+      "privacy": "public",
+      "length_sec": 57,
+      "kind": "short",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
     {
       "id": "AFyw1YLarPM",
       "title": "基本給は物価に負けず上がる？首相が政労使会議で要請 #Shorts",
@@ -14,8 +25,8 @@
       "privacy": "public",
       "length_sec": 55,
       "kind": "short",
-      "views": 0,
-      "likes": 0,
+      "views": 126,
+      "likes": 1,
       "comments": 0
     },
     {
@@ -25,7 +36,7 @@
       "privacy": "public",
       "length_sec": 56,
       "kind": "short",
-      "views": 37,
+      "views": 39,
       "likes": 0,
       "comments": 0
     },
@@ -60,10 +71,10 @@
       "likes": 2,
       "comments": 1,
       "analytics": {
-        "views": 408,
-        "estimatedMinutesWatched": 38,
-        "averageViewDuration": 18,
-        "averageViewPercentage": 34.39,
+        "views": 615,
+        "estimatedMinutesWatched": 56,
+        "averageViewDuration": 17,
+        "averageViewPercentage": 31.879999999999995,
         "likes": 1,
         "shares": 0,
         "subscribersGained": 0
@@ -76,11 +87,11 @@
       "privacy": "public",
       "length_sec": 52,
       "kind": "short",
-      "views": 186,
+      "views": 187,
       "likes": 1,
       "comments": 0,
       "analytics": {
-        "views": 182,
+        "views": 181,
         "estimatedMinutesWatched": 12,
         "averageViewDuration": 15,
         "averageViewPercentage": 30.099999999999998,
@@ -116,7 +127,7 @@
       "privacy": "public",
       "length_sec": 54,
       "kind": "short",
-      "views": 69,
+      "views": 70,
       "likes": 0,
       "comments": 0,
       "analytics": {
@@ -200,7 +211,7 @@
       "likes": 0,
       "comments": 0,
       "analytics": {
-        "views": 4,
+        "views": 5,
         "estimatedMinutesWatched": 1,
         "averageViewDuration": 47,
         "averageViewPercentage": 13.119999999999997,
@@ -216,15 +227,15 @@
       "privacy": "public",
       "length_sec": 55,
       "kind": "short",
-      "views": 956,
+      "views": 957,
       "likes": 3,
       "comments": 0,
       "analytics": {
-        "views": 948,
+        "views": 956,
         "estimatedMinutesWatched": 54,
         "averageViewDuration": 16,
-        "averageViewPercentage": 30.210000000000004,
-        "likes": 2,
+        "averageViewPercentage": 29.76,
+        "likes": 3,
         "shares": 0,
         "subscribersGained": 0
       }
@@ -260,7 +271,7 @@
       "likes": 3,
       "comments": 0,
       "analytics": {
-        "views": 263,
+        "views": 264,
         "estimatedMinutesWatched": 19,
         "averageViewDuration": 24,
         "averageViewPercentage": 46.18,
@@ -360,7 +371,7 @@
       "likes": 0,
       "comments": 0,
       "analytics": {
-        "views": 3,
+        "views": 4,
         "estimatedMinutesWatched": 5,
         "averageViewDuration": 161,
         "averageViewPercentage": 47.81,
@@ -496,7 +507,7 @@
       "privacy": "public",
       "length_sec": 53,
       "kind": "short",
-      "views": 802,
+      "views": 803,
       "likes": 3,
       "comments": 0,
       "analytics": {
@@ -721,7 +732,7 @@
     },
     {
       "day": "2026-12-18",
-      "views": 185,
+      "views": 184,
       "subscribersGained": 0,
       "subscribersLost": 0
     },
@@ -730,24 +741,30 @@
       "views": 430,
       "subscribersGained": 0,
       "subscribersLost": 0
+    },
+    {
+      "day": "2026-12-20",
+      "views": 218,
+      "subscribersGained": 0,
+      "subscribersLost": 0
     }
   ],
   "by_source": [
     {
       "insightTrafficSourceType": "SHORTS",
-      "views": 11252
+      "views": 11443
     },
     {
       "insightTrafficSourceType": "YT_SEARCH",
-      "views": 195
+      "views": 209
     },
     {
       "insightTrafficSourceType": "YT_OTHER_PAGE",
-      "views": 183
+      "views": 187
     },
     {
       "insightTrafficSourceType": "YT_CHANNEL",
-      "views": 181
+      "views": 182
     },
     {
       "insightTrafficSourceType": "EXT_URL",
