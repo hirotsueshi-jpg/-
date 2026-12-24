@@ -1,12 +1,23 @@
 {
-  "fetched": "2026-12-23 17:56",
+  "fetched": "2026-12-24 18:03",
   "channel": {
     "title": "★労働組合ニュースまとめ★",
-    "viewCount": 11654,
+    "viewCount": 11791,
     "subscriberCount": 11,
-    "videoCount": 29
+    "videoCount": 30
   },
   "videos": [
+    {
+      "id": "XxglnR44jj4",
+      "title": "基本給ベア月1.9万円以上？電機連合が調整と報道 #Shorts",
+      "published": "2026-12-24T09:03:28Z",
+      "privacy": "public",
+      "length_sec": 55,
+      "kind": "short",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
     {
       "id": "FByarl2XvGc",
       "title": "月給30万なら1.5〜1.8万円 連合の賃上げ目安 #Shorts",
@@ -14,7 +25,7 @@
       "privacy": "public",
       "length_sec": 57,
       "kind": "short",
-      "views": 0,
+      "views": 98,
       "likes": 0,
       "comments": 0
     },
@@ -25,7 +36,7 @@
       "privacy": "public",
       "length_sec": 55,
       "kind": "short",
-      "views": 126,
+      "views": 159,
       "likes": 1,
       "comments": 0
     },
@@ -38,7 +49,16 @@
       "kind": "short",
       "views": 39,
       "likes": 0,
-      "comments": 0
+      "comments": 0,
+      "analytics": {
+        "views": 37,
+        "estimatedMinutesWatched": 1,
+        "averageViewDuration": 17,
+        "averageViewPercentage": 31.069999999999997,
+        "likes": 0,
+        "shares": 0,
+        "subscribersGained": 0
+      }
     },
     {
       "id": "x70Glo4EWiM",
@@ -67,15 +87,15 @@
       "privacy": "public",
       "length_sec": 55,
       "kind": "short",
-      "views": 616,
+      "views": 617,
       "likes": 2,
       "comments": 1,
       "analytics": {
-        "views": 615,
-        "estimatedMinutesWatched": 56,
+        "views": 617,
+        "estimatedMinutesWatched": 58,
         "averageViewDuration": 17,
-        "averageViewPercentage": 31.879999999999995,
-        "likes": 1,
+        "averageViewPercentage": 32.24,
+        "likes": 2,
         "shares": 0,
         "subscribersGained": 0
       }
@@ -87,15 +107,15 @@
       "privacy": "public",
       "length_sec": 52,
       "kind": "short",
-      "views": 187,
+      "views": 188,
       "likes": 1,
       "comments": 0,
       "analytics": {
-        "views": 181,
-        "estimatedMinutesWatched": 12,
+        "views": 186,
+        "estimatedMinutesWatched": 13,
         "averageViewDuration": 15,
-        "averageViewPercentage": 30.099999999999998,
-        "likes": 0,
+        "averageViewPercentage": 29.469999999999995,
+        "likes": 1,
         "shares": 0,
         "subscribersGained": 0
       }
@@ -127,7 +147,7 @@
       "privacy": "public",
       "length_sec": 54,
       "kind": "short",
-      "views": 70,
+      "views": 71,
       "likes": 0,
       "comments": 0,
       "analytics": {
@@ -151,10 +171,10 @@
       "likes": 0,
       "comments": 0,
       "analytics": {
-        "views": 425,
-        "estimatedMinutesWatched": 55,
+        "views": 426,
+        "estimatedMinutesWatched": 56,
         "averageViewDuration": 22,
-        "averageViewPercentage": 42.84,
+        "averageViewPercentage": 43.2,
         "likes": 0,
         "shares": 0,
         "subscribersGained": 1
@@ -227,7 +247,7 @@
       "privacy": "public",
       "length_sec": 55,
       "kind": "short",
-      "views": 957,
+      "views": 958,
       "likes": 3,
       "comments": 0,
       "analytics": {
@@ -311,10 +331,10 @@
       "likes": 1,
       "comments": 0,
       "analytics": {
-        "views": 62,
-        "estimatedMinutesWatched": 6,
-        "averageViewDuration": 20,
-        "averageViewPercentage": 37.53,
+        "views": 63,
+        "estimatedMinutesWatched": 7,
+        "averageViewDuration": 22,
+        "averageViewPercentage": 40.89,
         "likes": 1,
         "shares": 0,
         "subscribersGained": 0
@@ -351,10 +371,10 @@
       "likes": 1,
       "comments": 0,
       "analytics": {
-        "views": 649,
-        "estimatedMinutesWatched": 81,
-        "averageViewDuration": 21,
-        "averageViewPercentage": 41.41,
+        "views": 650,
+        "estimatedMinutesWatched": 82,
+        "averageViewDuration": 22,
+        "averageViewPercentage": 41.69,
         "likes": 1,
         "shares": 0,
         "subscribersGained": 0
@@ -411,7 +431,7 @@
       "likes": 1,
       "comments": 0,
       "analytics": {
-        "views": 324,
+        "views": 325,
         "estimatedMinutesWatched": 20,
         "averageViewDuration": 18,
         "averageViewPercentage": 33.49,
@@ -738,7 +758,7 @@
     },
     {
       "day": "2026-12-19",
-      "views": 430,
+      "views": 422,
       "subscribersGained": 0,
       "subscribersLost": 0
     },
@@ -747,16 +767,22 @@
       "views": 218,
       "subscribersGained": 0,
       "subscribersLost": 0
+    },
+    {
+      "day": "2026-12-21",
+      "views": 56,
+      "subscribersGained": 0,
+      "subscribersLost": 0
     }
   ],
   "by_source": [
     {
       "insightTrafficSourceType": "SHORTS",
-      "views": 11443
+      "views": 11482
     },
     {
       "insightTrafficSourceType": "YT_SEARCH",
-      "views": 209
+      "views": 223
     },
     {
       "insightTrafficSourceType": "YT_OTHER_PAGE",
@@ -764,7 +790,7 @@
     },
     {
       "insightTrafficSourceType": "YT_CHANNEL",
-      "views": 182
+      "views": 184
     },
     {
       "insightTrafficSourceType": "EXT_URL",
