@@ -1,12 +1,23 @@
 {
-  "fetched": "2026-12-24 18:03",
+  "fetched": "2026-12-25 17:56",
   "channel": {
     "title": "★労働組合ニュースまとめ★",
-    "viewCount": 11791,
-    "subscriberCount": 11,
-    "videoCount": 30
+    "viewCount": 11967,
+    "subscriberCount": 12,
+    "videoCount": 31
   },
   "videos": [
+    {
+      "id": "GOeCqeFsR1Y",
+      "title": "基本給2.5万円上げ要求へ 非鉄大手労組の方針案 #Shorts",
+      "published": "2026-12-25T08:55:55Z",
+      "privacy": "public",
+      "length_sec": 58,
+      "kind": "short",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
     {
       "id": "XxglnR44jj4",
       "title": "基本給ベア月1.9万円以上？電機連合が調整と報道 #Shorts",
@@ -14,7 +25,7 @@
       "privacy": "public",
       "length_sec": 55,
       "kind": "short",
-      "views": 0,
+      "views": 118,
       "likes": 0,
       "comments": 0
     },
@@ -25,7 +36,7 @@
       "privacy": "public",
       "length_sec": 57,
       "kind": "short",
-      "views": 98,
+      "views": 142,
       "likes": 0,
       "comments": 0
     },
@@ -36,9 +47,18 @@
       "privacy": "public",
       "length_sec": 55,
       "kind": "short",
-      "views": 159,
+      "views": 165,
       "likes": 1,
-      "comments": 0
+      "comments": 0,
+      "analytics": {
+        "views": 127,
+        "estimatedMinutesWatched": 14,
+        "averageViewDuration": 21,
+        "averageViewPercentage": 39.25,
+        "likes": 1,
+        "shares": 1,
+        "subscribersGained": 0
+      }
     },
     {
       "id": "WH6lXaNYGm8",
@@ -51,8 +71,8 @@
       "likes": 0,
       "comments": 0,
       "analytics": {
-        "views": 37,
-        "estimatedMinutesWatched": 1,
+        "views": 39,
+        "estimatedMinutesWatched": 2,
         "averageViewDuration": 17,
         "averageViewPercentage": 31.069999999999997,
         "likes": 0,
@@ -91,7 +111,7 @@
       "likes": 2,
       "comments": 1,
       "analytics": {
-        "views": 617,
+        "views": 616,
         "estimatedMinutesWatched": 58,
         "averageViewDuration": 17,
         "averageViewPercentage": 32.24,
@@ -111,7 +131,7 @@
       "likes": 1,
       "comments": 0,
       "analytics": {
-        "views": 186,
+        "views": 187,
         "estimatedMinutesWatched": 13,
         "averageViewDuration": 15,
         "averageViewPercentage": 29.469999999999995,
@@ -151,7 +171,7 @@
       "likes": 0,
       "comments": 0,
       "analytics": {
-        "views": 69,
+        "views": 70,
         "estimatedMinutesWatched": 2,
         "averageViewDuration": 6,
         "averageViewPercentage": 12.9,
@@ -247,11 +267,11 @@
       "privacy": "public",
       "length_sec": 55,
       "kind": "short",
-      "views": 958,
+      "views": 960,
       "likes": 3,
       "comments": 0,
       "analytics": {
-        "views": 956,
+        "views": 957,
         "estimatedMinutesWatched": 54,
         "averageViewDuration": 16,
         "averageViewPercentage": 29.76,
@@ -531,7 +551,7 @@
       "likes": 3,
       "comments": 0,
       "analytics": {
-        "views": 802,
+        "views": 803,
         "estimatedMinutesWatched": 68,
         "averageViewDuration": 15,
         "averageViewPercentage": 28.6,
@@ -764,7 +784,7 @@
     },
     {
       "day": "2026-12-20",
-      "views": 218,
+      "views": 217,
       "subscribersGained": 0,
       "subscribersLost": 0
     },
@@ -773,16 +793,22 @@
       "views": 56,
       "subscribersGained": 0,
       "subscribersLost": 0
+    },
+    {
+      "day": "2026-12-22",
+      "views": 133,
+      "subscribersGained": 0,
+      "subscribersLost": 0
     }
   ],
   "by_source": [
     {
       "insightTrafficSourceType": "SHORTS",
-      "views": 11482
+      "views": 11605
     },
     {
       "insightTrafficSourceType": "YT_SEARCH",
-      "views": 223
+      "views": 229
     },
     {
       "insightTrafficSourceType": "YT_OTHER_PAGE",
@@ -790,11 +816,11 @@
     },
     {
       "insightTrafficSourceType": "YT_CHANNEL",
-      "views": 184
+      "views": 186
     },
     {
       "insightTrafficSourceType": "EXT_URL",
-      "views": 50
+      "views": 52
     },
     {
       "insightTrafficSourceType": "PLAYLIST",
