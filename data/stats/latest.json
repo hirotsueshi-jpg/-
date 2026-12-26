@@ -1,12 +1,23 @@
 {
-  "fetched": "2026-12-25 17:56",
+  "fetched": "2026-12-26 18:07",
   "channel": {
     "title": "★労働組合ニュースまとめ★",
-    "viewCount": 11967,
+    "viewCount": 12029,
     "subscriberCount": 12,
-    "videoCount": 31
+    "videoCount": 32
   },
   "videos": [
+    {
+      "id": "aMtNKIyeySI",
+      "title": "基本給 平均月34万8500円で過去最高 厚労省速報 #Shorts",
+      "published": "2026-12-26T09:07:29Z",
+      "privacy": "public",
+      "length_sec": 56,
+      "kind": "short",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
     {
       "id": "GOeCqeFsR1Y",
       "title": "基本給2.5万円上げ要求へ 非鉄大手労組の方針案 #Shorts",
@@ -14,7 +25,7 @@
       "privacy": "public",
       "length_sec": 58,
       "kind": "short",
-      "views": 0,
+      "views": 48,
       "likes": 0,
       "comments": 0
     },
@@ -25,7 +36,7 @@
       "privacy": "public",
       "length_sec": 55,
       "kind": "short",
-      "views": 118,
+      "views": 127,
       "likes": 0,
       "comments": 0
     },
@@ -38,7 +49,16 @@
       "kind": "short",
       "views": 142,
       "likes": 0,
-      "comments": 0
+      "comments": 0,
+      "analytics": {
+        "views": 100,
+        "estimatedMinutesWatched": 8,
+        "averageViewDuration": 16,
+        "averageViewPercentage": 29.17,
+        "likes": 0,
+        "shares": 0,
+        "subscribersGained": 0
+      }
     },
     {
       "id": "AFyw1YLarPM",
@@ -51,10 +71,10 @@
       "likes": 1,
       "comments": 0,
       "analytics": {
-        "views": 127,
-        "estimatedMinutesWatched": 14,
-        "averageViewDuration": 21,
-        "averageViewPercentage": 39.25,
+        "views": 161,
+        "estimatedMinutesWatched": 20,
+        "averageViewDuration": 25,
+        "averageViewPercentage": 47.2,
         "likes": 1,
         "shares": 1,
         "subscribersGained": 0
@@ -111,7 +131,7 @@
       "likes": 2,
       "comments": 1,
       "analytics": {
-        "views": 616,
+        "views": 617,
         "estimatedMinutesWatched": 58,
         "averageViewDuration": 17,
         "averageViewPercentage": 32.24,
@@ -131,10 +151,10 @@
       "likes": 1,
       "comments": 0,
       "analytics": {
-        "views": 187,
+        "views": 188,
         "estimatedMinutesWatched": 13,
-        "averageViewDuration": 15,
-        "averageViewPercentage": 29.469999999999995,
+        "averageViewDuration": 16,
+        "averageViewPercentage": 30.84,
         "likes": 1,
         "shares": 0,
         "subscribersGained": 0
@@ -171,10 +191,10 @@
       "likes": 0,
       "comments": 0,
       "analytics": {
-        "views": 70,
+        "views": 71,
         "estimatedMinutesWatched": 2,
         "averageViewDuration": 6,
-        "averageViewPercentage": 12.9,
+        "averageViewPercentage": 12.57,
         "likes": 0,
         "shares": 0,
         "subscribersGained": 0
@@ -271,7 +291,7 @@
       "likes": 3,
       "comments": 0,
       "analytics": {
-        "views": 957,
+        "views": 958,
         "estimatedMinutesWatched": 54,
         "averageViewDuration": 16,
         "averageViewPercentage": 29.76,
@@ -467,7 +487,7 @@
       "privacy": "public",
       "length_sec": 55,
       "kind": "short",
-      "views": 1071,
+      "views": 1072,
       "likes": 2,
       "comments": 0,
       "analytics": {
@@ -799,20 +819,26 @@
       "views": 133,
       "subscribersGained": 0,
       "subscribersLost": 0
+    },
+    {
+      "day": "2026-12-23",
+      "views": 138,
+      "subscribersGained": 0,
+      "subscribersLost": 0
     }
   ],
   "by_source": [
     {
       "insightTrafficSourceType": "SHORTS",
-      "views": 11605
+      "views": 11734
     },
     {
       "insightTrafficSourceType": "YT_SEARCH",
-      "views": 229
+      "views": 235
     },
     {
       "insightTrafficSourceType": "YT_OTHER_PAGE",
-      "views": 187
+      "views": 189
     },
     {
       "insightTrafficSourceType": "YT_CHANNEL",
@@ -820,7 +846,7 @@
     },
     {
       "insightTrafficSourceType": "EXT_URL",
-      "views": 52
+      "views": 53
     },
     {
       "insightTrafficSourceType": "PLAYLIST",
