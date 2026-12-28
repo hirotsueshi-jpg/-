@@ -1,8 +1,8 @@
 {
-  "fetched": "2026-12-27 19:04",
+  "fetched": "2026-12-28 12:19",
   "channel": {
     "title": "★労働組合ニュースまとめ★",
-    "viewCount": 12284,
+    "viewCount": 12420,
     "subscriberCount": 12,
     "videoCount": 34
   },
@@ -14,7 +14,7 @@
       "privacy": "public",
       "length_sec": 53,
       "kind": "short",
-      "views": 0,
+      "views": 63,
       "likes": 0,
       "comments": 0
     },
@@ -36,7 +36,7 @@
       "privacy": "public",
       "length_sec": 56,
       "kind": "short",
-      "views": 258,
+      "views": 354,
       "likes": 1,
       "comments": 0
     },
@@ -47,9 +47,18 @@
       "privacy": "public",
       "length_sec": 58,
       "kind": "short",
-      "views": 65,
+      "views": 67,
       "likes": 0,
-      "comments": 0
+      "comments": 0,
+      "analytics": {
+        "views": 50,
+        "estimatedMinutesWatched": 3,
+        "averageViewDuration": 13,
+        "averageViewPercentage": 24.02,
+        "likes": 0,
+        "shares": 0,
+        "subscribersGained": 0
+      }
     },
     {
       "id": "XxglnR44jj4",
@@ -62,10 +71,10 @@
       "likes": 0,
       "comments": 0,
       "analytics": {
-        "views": 120,
-        "estimatedMinutesWatched": 9,
-        "averageViewDuration": 16,
-        "averageViewPercentage": 29.189999999999998,
+        "views": 130,
+        "estimatedMinutesWatched": 10,
+        "averageViewDuration": 15,
+        "averageViewPercentage": 28.92,
         "likes": 0,
         "shares": 0,
         "subscribersGained": 1
@@ -82,7 +91,7 @@
       "likes": 0,
       "comments": 0,
       "analytics": {
-        "views": 144,
+        "views": 142,
         "estimatedMinutesWatched": 10,
         "averageViewDuration": 14,
         "averageViewPercentage": 24.91,
@@ -518,14 +527,14 @@
       "privacy": "public",
       "length_sec": 55,
       "kind": "short",
-      "views": 1072,
+      "views": 1073,
       "likes": 2,
       "comments": 0,
       "analytics": {
-        "views": 1071,
+        "views": 1072,
         "estimatedMinutesWatched": 76,
         "averageViewDuration": 16,
-        "averageViewPercentage": 29.57,
+        "averageViewPercentage": 29.520000000000003,
         "likes": 2,
         "shares": 2,
         "subscribersGained": 0
@@ -853,7 +862,7 @@
     },
     {
       "day": "2026-12-23",
-      "views": 138,
+      "views": 136,
       "subscribersGained": 0,
       "subscribersLost": 0
     },
@@ -862,20 +871,26 @@
       "views": 170,
       "subscribersGained": 1,
       "subscribersLost": 0
+    },
+    {
+      "day": "2026-12-25",
+      "views": 61,
+      "subscribersGained": 0,
+      "subscribersLost": 0
     }
   ],
   "by_source": [
     {
       "insightTrafficSourceType": "SHORTS",
-      "views": 11889
+      "views": 11942
     },
     {
       "insightTrafficSourceType": "YT_SEARCH",
-      "views": 245
+      "views": 250
     },
     {
       "insightTrafficSourceType": "YT_OTHER_PAGE",
-      "views": 190
+      "views": 192
     },
     {
       "insightTrafficSourceType": "YT_CHANNEL",
@@ -883,7 +898,7 @@
     },
     {
       "insightTrafficSourceType": "EXT_URL",
-      "views": 53
+      "views": 54
     },
     {
       "insightTrafficSourceType": "PLAYLIST",
