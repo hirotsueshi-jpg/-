@@ -1,12 +1,23 @@
 {
-  "fetched": "2026-12-29 08:03",
+  "fetched": "2026-12-29 19:06",
   "channel": {
     "title": "★労働組合ニュースまとめ★",
-    "viewCount": 12498,
+    "viewCount": 12506,
     "subscriberCount": 12,
-    "videoCount": 35
+    "videoCount": 36
   },
   "videos": [
+    {
+      "id": "YrzZK3Afyqg",
+      "title": "フリーランスのけが、注文会社が報告へ 厚労省 #Shorts",
+      "published": "2026-12-29T10:05:35Z",
+      "privacy": "public",
+      "length_sec": 54,
+      "kind": "short",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
     {
       "id": "AwldSJ2cqo4",
       "title": "給料が下がったら社会保険料を翌月から 厚労省の特例 #Shorts",
@@ -14,7 +25,7 @@
       "privacy": "public",
       "length_sec": 58,
       "kind": "short",
-      "views": 0,
+      "views": 87,
       "likes": 0,
       "comments": 0
     },
@@ -67,7 +78,7 @@
       "privacy": "public",
       "length_sec": 58,
       "kind": "short",
-      "views": 68,
+      "views": 69,
       "likes": 0,
       "comments": 0,
       "analytics": {
@@ -91,10 +102,10 @@
       "likes": 0,
       "comments": 0,
       "analytics": {
-        "views": 137,
+        "views": 134,
         "estimatedMinutesWatched": 10,
         "averageViewDuration": 15,
-        "averageViewPercentage": 28.63,
+        "averageViewPercentage": 28.33,
         "likes": 0,
         "shares": 0,
         "subscribersGained": 1
@@ -908,7 +919,7 @@
   "by_source": [
     {
       "insightTrafficSourceType": "SHORTS",
-      "views": 12226
+      "views": 12223
     },
     {
       "insightTrafficSourceType": "YT_SEARCH",
