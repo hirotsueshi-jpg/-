@@ -1,12 +1,23 @@
 {
-  "fetched": "2026-12-29 19:06",
+  "fetched": "2026-12-30 18:04",
   "channel": {
     "title": "★労働組合ニュースまとめ★",
-    "viewCount": 12506,
+    "viewCount": 12629,
     "subscriberCount": 12,
-    "videoCount": 36
+    "videoCount": 37
   },
   "videos": [
+    {
+      "id": "1anZbpY8EaI",
+      "title": "1月の給料から所得税の天引き変更 国税庁が新税額表 #Shorts",
+      "published": "2026-12-30T09:03:46Z",
+      "privacy": "public",
+      "length_sec": 54,
+      "kind": "short",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
     {
       "id": "YrzZK3Afyqg",
       "title": "フリーランスのけが、注文会社が報告へ 厚労省 #Shorts",
@@ -14,7 +25,7 @@
       "privacy": "public",
       "length_sec": 54,
       "kind": "short",
-      "views": 0,
+      "views": 41,
       "likes": 0,
       "comments": 0
     },
@@ -25,7 +36,7 @@
       "privacy": "public",
       "length_sec": 58,
       "kind": "short",
-      "views": 87,
+      "views": 84,
       "likes": 0,
       "comments": 0
     },
@@ -38,7 +49,16 @@
       "kind": "short",
       "views": 64,
       "likes": 0,
-      "comments": 0
+      "comments": 0,
+      "analytics": {
+        "views": 63,
+        "estimatedMinutesWatched": 2,
+        "averageViewDuration": 26,
+        "averageViewPercentage": 50.84000000000001,
+        "likes": 0,
+        "shares": 0,
+        "subscribersGained": 0
+      }
     },
     {
       "id": "NIFZJtCnEX0",
@@ -58,14 +78,14 @@
       "privacy": "public",
       "length_sec": 56,
       "kind": "short",
-      "views": 359,
+      "views": 360,
       "likes": 1,
       "comments": 0,
       "analytics": {
-        "views": 270,
-        "estimatedMinutesWatched": 107,
-        "averageViewDuration": 103,
-        "averageViewPercentage": 185.63,
+        "views": 360,
+        "estimatedMinutesWatched": 116,
+        "averageViewDuration": 78,
+        "averageViewPercentage": 140.43,
         "likes": 1,
         "shares": 0,
         "subscribersGained": 0
@@ -84,8 +104,8 @@
       "analytics": {
         "views": 67,
         "estimatedMinutesWatched": 5,
-        "averageViewDuration": 16,
-        "averageViewPercentage": 28.7,
+        "averageViewDuration": 15,
+        "averageViewPercentage": 27.1,
         "likes": 0,
         "shares": 0,
         "subscribersGained": 0
@@ -102,7 +122,7 @@
       "likes": 0,
       "comments": 0,
       "analytics": {
-        "views": 134,
+        "views": 133,
         "estimatedMinutesWatched": 10,
         "averageViewDuration": 15,
         "averageViewPercentage": 28.33,
@@ -562,7 +582,7 @@
       "likes": 2,
       "comments": 0,
       "analytics": {
-        "views": 1072,
+        "views": 1073,
         "estimatedMinutesWatched": 76,
         "averageViewDuration": 16,
         "averageViewPercentage": 29.520000000000003,
@@ -905,7 +925,7 @@
     },
     {
       "day": "2026-12-25",
-      "views": 61,
+      "views": 58,
       "subscribersGained": 0,
       "subscribersLost": 0
     },
@@ -914,20 +934,26 @@
       "views": 298,
       "subscribersGained": 0,
       "subscribersLost": 0
+    },
+    {
+      "day": "2026-12-27",
+      "views": 156,
+      "subscribersGained": 0,
+      "subscribersLost": 0
     }
   ],
   "by_source": [
     {
       "insightTrafficSourceType": "SHORTS",
-      "views": 12223
+      "views": 12370
     },
     {
       "insightTrafficSourceType": "YT_SEARCH",
-      "views": 255
+      "views": 259
     },
     {
       "insightTrafficSourceType": "YT_OTHER_PAGE",
-      "views": 194
+      "views": 196
     },
     {
       "insightTrafficSourceType": "YT_CHANNEL",
@@ -935,7 +961,7 @@
     },
     {
       "insightTrafficSourceType": "EXT_URL",
-      "views": 55
+      "views": 57
     },
     {
       "insightTrafficSourceType": "PLAYLIST",
