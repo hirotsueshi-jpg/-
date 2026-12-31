@@ -1,12 +1,23 @@
 {
-  "fetched": "2026-12-30 18:04",
+  "fetched": "2026-12-31 18:48",
   "channel": {
     "title": "★労働組合ニュースまとめ★",
-    "viewCount": 12629,
-    "subscriberCount": 12,
-    "videoCount": 37
+    "viewCount": 13264,
+    "subscriberCount": 13,
+    "videoCount": 38
   },
   "videos": [
+    {
+      "id": "3qQqrQEnDPs",
+      "title": "給与明細が変わる？2027年の制度変更まとめ #Shorts",
+      "published": "2026-12-31T09:47:36Z",
+      "privacy": "public",
+      "length_sec": 55,
+      "kind": "short",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
     {
       "id": "1anZbpY8EaI",
       "title": "1月の給料から所得税の天引き変更 国税庁が新税額表 #Shorts",
@@ -14,8 +25,8 @@
       "privacy": "public",
       "length_sec": 54,
       "kind": "short",
-      "views": 0,
-      "likes": 0,
+      "views": 912,
+      "likes": 1,
       "comments": 0
     },
     {
@@ -25,7 +36,7 @@
       "privacy": "public",
       "length_sec": 54,
       "kind": "short",
-      "views": 41,
+      "views": 50,
       "likes": 0,
       "comments": 0
     },
@@ -38,7 +49,16 @@
       "kind": "short",
       "views": 84,
       "likes": 0,
-      "comments": 0
+      "comments": 0,
+      "analytics": {
+        "views": 87,
+        "estimatedMinutesWatched": 4,
+        "averageViewDuration": 14,
+        "averageViewPercentage": 25.45,
+        "likes": 0,
+        "shares": 0,
+        "subscribersGained": 0
+      }
     },
     {
       "id": "sCvcZLwYrbQ",
@@ -51,10 +71,10 @@
       "likes": 0,
       "comments": 0,
       "analytics": {
-        "views": 63,
+        "views": 64,
         "estimatedMinutesWatched": 2,
-        "averageViewDuration": 26,
-        "averageViewPercentage": 50.84000000000001,
+        "averageViewDuration": 21,
+        "averageViewPercentage": 41.09,
         "likes": 0,
         "shares": 0,
         "subscribersGained": 0
@@ -69,7 +89,16 @@
       "kind": "long",
       "views": 1,
       "likes": 0,
-      "comments": 0
+      "comments": 0,
+      "analytics": {
+        "views": 1,
+        "estimatedMinutesWatched": 0,
+        "averageViewDuration": 0,
+        "averageViewPercentage": 0,
+        "likes": 0,
+        "shares": 0,
+        "subscribersGained": 0
+      }
     },
     {
       "id": "aMtNKIyeySI",
@@ -83,9 +112,9 @@
       "comments": 0,
       "analytics": {
         "views": 360,
-        "estimatedMinutesWatched": 116,
+        "estimatedMinutesWatched": 117,
         "averageViewDuration": 78,
-        "averageViewPercentage": 140.43,
+        "averageViewPercentage": 139.38,
         "likes": 1,
         "shares": 0,
         "subscribersGained": 0
@@ -102,7 +131,7 @@
       "likes": 0,
       "comments": 0,
       "analytics": {
-        "views": 67,
+        "views": 69,
         "estimatedMinutesWatched": 5,
         "averageViewDuration": 15,
         "averageViewPercentage": 27.1,
@@ -122,10 +151,10 @@
       "likes": 0,
       "comments": 0,
       "analytics": {
-        "views": 133,
-        "estimatedMinutesWatched": 10,
-        "averageViewDuration": 15,
-        "averageViewPercentage": 28.33,
+        "views": 137,
+        "estimatedMinutesWatched": 11,
+        "averageViewDuration": 16,
+        "averageViewPercentage": 30,
         "likes": 0,
         "shares": 0,
         "subscribersGained": 1
@@ -382,10 +411,10 @@
       "likes": 3,
       "comments": 0,
       "analytics": {
-        "views": 960,
+        "views": 961,
         "estimatedMinutesWatched": 55,
         "averageViewDuration": 16,
-        "averageViewPercentage": 29.770000000000003,
+        "averageViewPercentage": 29.62,
         "likes": 3,
         "shares": 0,
         "subscribersGained": 0
@@ -398,7 +427,7 @@
       "privacy": "public",
       "length_sec": 57,
       "kind": "short",
-      "views": 183,
+      "views": 184,
       "likes": 0,
       "comments": 0,
       "analytics": {
@@ -931,7 +960,7 @@
     },
     {
       "day": "2026-12-26",
-      "views": 298,
+      "views": 297,
       "subscribersGained": 0,
       "subscribersLost": 0
     },
@@ -940,16 +969,22 @@
       "views": 156,
       "subscribersGained": 0,
       "subscribersLost": 0
+    },
+    {
+      "day": "2026-12-28",
+      "views": 97,
+      "subscribersGained": 0,
+      "subscribersLost": 0
     }
   ],
   "by_source": [
     {
       "insightTrafficSourceType": "SHORTS",
-      "views": 12370
+      "views": 12459
     },
     {
       "insightTrafficSourceType": "YT_SEARCH",
-      "views": 259
+      "views": 267
     },
     {
       "insightTrafficSourceType": "YT_OTHER_PAGE",
