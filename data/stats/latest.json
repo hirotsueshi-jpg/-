@@ -1,12 +1,23 @@
 {
-  "fetched": "2026-12-31 18:48",
+  "fetched": "2027-01-01 22:20",
   "channel": {
     "title": "★労働組合ニュースまとめ★",
-    "viewCount": 13264,
+    "viewCount": 13943,
     "subscriberCount": 13,
-    "videoCount": 38
+    "videoCount": 39
   },
   "videos": [
+    {
+      "id": "0UxbjbvGEzE",
+      "title": "賃上げ回答のヤマ場は3月16〜18日 連合が確認 #Shorts",
+      "published": "2027-01-01T13:20:28Z",
+      "privacy": "public",
+      "length_sec": 56,
+      "kind": "short",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
     {
       "id": "3qQqrQEnDPs",
       "title": "給与明細が変わる？2027年の制度変更まとめ #Shorts",
@@ -14,7 +25,7 @@
       "privacy": "public",
       "length_sec": 55,
       "kind": "short",
-      "views": 0,
+      "views": 637,
       "likes": 0,
       "comments": 0
     },
@@ -25,7 +36,7 @@
       "privacy": "public",
       "length_sec": 54,
       "kind": "short",
-      "views": 912,
+      "views": 978,
       "likes": 1,
       "comments": 0
     },
@@ -36,9 +47,18 @@
       "privacy": "public",
       "length_sec": 54,
       "kind": "short",
-      "views": 50,
+      "views": 51,
       "likes": 0,
-      "comments": 0
+      "comments": 0,
+      "analytics": {
+        "views": 41,
+        "estimatedMinutesWatched": 1,
+        "averageViewDuration": 11,
+        "averageViewPercentage": 21.78,
+        "likes": 0,
+        "shares": 0,
+        "subscribersGained": 0
+      }
     },
     {
       "id": "AwldSJ2cqo4",
@@ -147,7 +167,7 @@
       "privacy": "public",
       "length_sec": 55,
       "kind": "short",
-      "views": 137,
+      "views": 139,
       "likes": 0,
       "comments": 0,
       "analytics": {
@@ -187,7 +207,7 @@
       "privacy": "public",
       "length_sec": 55,
       "kind": "short",
-      "views": 165,
+      "views": 166,
       "likes": 1,
       "comments": 0,
       "analytics": {
@@ -447,7 +467,7 @@
       "privacy": "public",
       "length_sec": 54,
       "kind": "short",
-      "views": 266,
+      "views": 267,
       "likes": 3,
       "comments": 0,
       "analytics": {
@@ -607,7 +627,7 @@
       "privacy": "public",
       "length_sec": 55,
       "kind": "short",
-      "views": 1073,
+      "views": 1074,
       "likes": 2,
       "comments": 0,
       "analytics": {
@@ -975,16 +995,22 @@
       "views": 97,
       "subscribersGained": 0,
       "subscribersLost": 0
+    },
+    {
+      "day": "2026-12-29",
+      "views": 41,
+      "subscribersGained": 0,
+      "subscribersLost": 0
     }
   ],
   "by_source": [
     {
       "insightTrafficSourceType": "SHORTS",
-      "views": 12459
+      "views": 12495
     },
     {
       "insightTrafficSourceType": "YT_SEARCH",
-      "views": 267
+      "views": 269
     },
     {
       "insightTrafficSourceType": "YT_OTHER_PAGE",

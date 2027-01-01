@@ -1,17 +1,13 @@
 {
-  "fetched": "2026-12-31 18:48",
+  "fetched": "2027-01-01 22:20",
   "periods": {
     "7日": {
-      "start": "2026-12-24",
-      "end": "2026-12-31",
+      "start": "2026-12-25",
+      "end": "2027-01-01",
       "errors": [
         "stats/total: HTTPError: HTTP Error 404: Not Found"
       ],
       "pages": [
-        {
-          "name": "/-/2026-12-24.html",
-          "count": 9
-        },
         {
           "name": "/-/2026-12-30.html",
           "count": 8
@@ -25,6 +21,10 @@
           "count": 6
         },
         {
+          "name": "/-/2026-12-31.html",
+          "count": 4
+        },
+        {
           "name": "/-/2026-12-29.html",
           "count": 4
         },
@@ -33,11 +33,19 @@
           "count": 3
         },
         {
-          "name": "/-/2026-12-23.html",
-          "count": 3
+          "name": "/-/2027-01-01.html",
+          "count": 2
         },
         {
           "name": "/-/2026-12-28.html",
+          "count": 2
+        },
+        {
+          "name": "/-/2026-12-24.html",
+          "count": 2
+        },
+        {
+          "name": "/-/2026-12-23.html",
           "count": 2
         },
         {
@@ -56,11 +64,11 @@
       "referrers": [
         {
           "name": "YouTube",
-          "count": 26
+          "count": 28
         },
         {
           "name": "x",
-          "count": 19
+          "count": 15
         },
         {
           "name": "(なし)",
@@ -68,10 +76,6 @@
         }
       ],
       "campaigns": [
-        {
-          "name": "2026-12-24",
-          "count": 2
-        },
         {
           "name": "2026-12-25",
           "count": 2
@@ -95,13 +99,21 @@
         {
           "name": "2026-12-30",
           "count": 2
+        },
+        {
+          "name": "2026-12-31",
+          "count": 2
+        },
+        {
+          "name": "2027-01-01",
+          "count": 2
         }
       ]
     },
     "28日": {
-      "start": "2026-12-03",
-      "end": "2026-12-31",
-      "total": 126,
+      "start": "2026-12-04",
+      "end": "2027-01-01",
+      "total": 132,
       "pages": [
         {
           "name": "/-/2026-12-24.html",
@@ -172,26 +184,26 @@
           "count": 5
         },
         {
+          "name": "/-/2026-12-31.html",
+          "count": 4
+        },
+        {
           "name": "/-/2026-12-29.html",
           "count": 4
         },
         {
           "name": "/-/2026-12-20.html",
           "count": 4
-        },
-        {
-          "name": "/-/2026-12-15.html",
-          "count": 4
         }
       ],
       "referrers": [
         {
           "name": "YouTube",
-          "count": 82
+          "count": 86
         },
         {
           "name": "x",
-          "count": 41
+          "count": 43
         },
         {
           "name": "(なし)",
