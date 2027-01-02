@@ -1,12 +1,23 @@
 {
-  "fetched": "2027-01-01 22:20",
+  "fetched": "2027-01-02 17:57",
   "channel": {
     "title": "★労働組合ニュースまとめ★",
-    "viewCount": 13943,
+    "viewCount": 14624,
     "subscriberCount": 13,
-    "videoCount": 39
+    "videoCount": 40
   },
   "videos": [
+    {
+      "id": "DYs-Ob1eKgg",
+      "title": "食料品の消費税1%へ 首相は物価超す賃上げに意欲 #Shorts",
+      "published": "2027-01-02T08:57:15Z",
+      "privacy": "public",
+      "length_sec": 54,
+      "kind": "short",
+      "views": 0,
+      "likes": 0,
+      "comments": 0
+    },
     {
       "id": "0UxbjbvGEzE",
       "title": "賃上げ回答のヤマ場は3月16〜18日 連合が確認 #Shorts",
@@ -14,7 +25,7 @@
       "privacy": "public",
       "length_sec": 56,
       "kind": "short",
-      "views": 0,
+      "views": 205,
       "likes": 0,
       "comments": 0
     },
@@ -25,7 +36,7 @@
       "privacy": "public",
       "length_sec": 55,
       "kind": "short",
-      "views": 637,
+      "views": 867,
       "likes": 0,
       "comments": 0
     },
@@ -36,9 +47,18 @@
       "privacy": "public",
       "length_sec": 54,
       "kind": "short",
-      "views": 978,
+      "views": 983,
       "likes": 1,
-      "comments": 0
+      "comments": 0,
+      "analytics": {
+        "views": 914,
+        "estimatedMinutesWatched": 239,
+        "averageViewDuration": 33,
+        "averageViewPercentage": 62.16,
+        "likes": 1,
+        "shares": 0,
+        "subscribersGained": 1
+      }
     },
     {
       "id": "YrzZK3Afyqg",
@@ -51,10 +71,10 @@
       "likes": 0,
       "comments": 0,
       "analytics": {
-        "views": 41,
-        "estimatedMinutesWatched": 1,
-        "averageViewDuration": 11,
-        "averageViewPercentage": 21.78,
+        "views": 51,
+        "estimatedMinutesWatched": 2,
+        "averageViewDuration": 14,
+        "averageViewPercentage": 27.12,
         "likes": 0,
         "shares": 0,
         "subscribersGained": 0
@@ -71,7 +91,7 @@
       "likes": 0,
       "comments": 0,
       "analytics": {
-        "views": 87,
+        "views": 84,
         "estimatedMinutesWatched": 4,
         "averageViewDuration": 14,
         "averageViewPercentage": 25.45,
@@ -107,7 +127,7 @@
       "privacy": "public",
       "length_sec": 278,
       "kind": "long",
-      "views": 1,
+      "views": 2,
       "likes": 0,
       "comments": 0,
       "analytics": {
@@ -127,7 +147,7 @@
       "privacy": "public",
       "length_sec": 56,
       "kind": "short",
-      "views": 360,
+      "views": 361,
       "likes": 1,
       "comments": 0,
       "analytics": {
@@ -427,7 +447,7 @@
       "privacy": "public",
       "length_sec": 55,
       "kind": "short",
-      "views": 961,
+      "views": 962,
       "likes": 3,
       "comments": 0,
       "analytics": {
@@ -451,7 +471,7 @@
       "likes": 0,
       "comments": 0,
       "analytics": {
-        "views": 183,
+        "views": 184,
         "estimatedMinutesWatched": 10,
         "averageViewDuration": 18,
         "averageViewPercentage": 32.74,
@@ -992,7 +1012,7 @@
     },
     {
       "day": "2026-12-28",
-      "views": 97,
+      "views": 94,
       "subscribersGained": 0,
       "subscribersLost": 0
     },
@@ -1001,20 +1021,26 @@
       "views": 41,
       "subscribersGained": 0,
       "subscribersLost": 0
+    },
+    {
+      "day": "2026-12-30",
+      "views": 925,
+      "subscribersGained": 1,
+      "subscribersLost": 0
     }
   ],
   "by_source": [
     {
       "insightTrafficSourceType": "SHORTS",
-      "views": 12495
+      "views": 13406
     },
     {
       "insightTrafficSourceType": "YT_SEARCH",
-      "views": 269
+      "views": 276
     },
     {
       "insightTrafficSourceType": "YT_OTHER_PAGE",
-      "views": 196
+      "views": 202
     },
     {
       "insightTrafficSourceType": "YT_CHANNEL",
@@ -1033,12 +1059,12 @@
       "views": 6
     },
     {
-      "insightTrafficSourceType": "SHORTS_CONTENT_LINKS",
+      "insightTrafficSourceType": "NOTIFICATION",
       "views": 3
     },
     {
-      "insightTrafficSourceType": "NOTIFICATION",
-      "views": 2
+      "insightTrafficSourceType": "SHORTS_CONTENT_LINKS",
+      "views": 3
     },
     {
       "insightTrafficSourceType": "NO_LINK_OTHER",
